@@ -1,0 +1,1 @@
+Converted KSM.Presentation.csproj to SDK-style (Microsoft.NET.Sdk.Web, net472, PackageReference). Removed bogus `v4` package reference created from packages.config. Build on net472 restores and compiles; only CS5001 (no Main, OutputType Exe) remains, which is resolved by Program.cs in task 03.

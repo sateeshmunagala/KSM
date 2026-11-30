@@ -1,0 +1,5 @@
+# 03-aspnetcore-platform-migration: Move to net10.0 and ASP.NET Core hosting model
+
+Retarget to net10.0 with Microsoft.NET.Sdk.Web. Create Program.cs replacing Global.asax/Global.asax.cs (Application_Start, RouteConfig, FilterConfig, BundleConfig, EF initialization, log4net/NLog setup, session and caching). Convert Web.config appSettings, connectionStrings and relevant system.web/system.webServer settings to appsettings.json (plus a strongly-typed or IConfiguration-based accessor replacing ConfigurationManager). Replace conventional routes with MapControllerRoute, global filters with MVC options/middleware, and System.Web.Optimization bundles with static file tags. Replace incompatible packages (Microsoft.AspNet.Web.Optimization, MvcDonutCaching, Microsoft.AspNet.* packages) and update vulnerable ones (log4net, RestSharp, Newtonsoft.Json, EntityFramework → 6.5.x or EF Core as compatible). Move static content to wwwroot.
+
+**Done when**: Project targets net10.0, Program.cs is the entry point, Global.asax and Web.config runtime configuration are removed/converted, and packages are updated with no known vulnerabilities.
