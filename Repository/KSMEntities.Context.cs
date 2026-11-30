@@ -18,7 +18,7 @@ namespace KSM.Presentation.Repository
     public partial class KSMEntities : DbContext
     {
         public KSMEntities()
-            : base("name=KSMEntities")
+            : base(KSM.Presentation.Models.AppConfig.EntitiesConnectionString)
         {
         }
     
