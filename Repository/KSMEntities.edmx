@@ -1,0 +1,1520 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="ksm_amanModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="BestForum">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserId" Type="int" Nullable="false" />
+          <Property Name="Subject" Type="nvarchar(max)" />
+          <Property Name="LastPostId" Type="int" />
+          <Property Name="LastPostUserId" Type="int" />
+          <Property Name="CreatedOnUtc" Type="datetime2" Precision="7" />
+          <Property Name="UpdatedOnUtc" Type="datetime2" Precision="7" />
+          <Property Name="LatestComment" Type="nvarchar(max)" />
+          <Property Name="GameId" Type="int" />
+        </EntityType>
+        <EntityType Name="Forum">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserId" Type="int" Nullable="false" />
+          <Property Name="Subject" Type="nvarchar(max)" />
+          <Property Name="LastPostId" Type="int" />
+          <Property Name="LastPostUserId" Type="int" />
+          <Property Name="CreatedOnUtc" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="UpdatedOnUtc" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="LatestComment" Type="nvarchar(max)" />
+          <Property Name="GameId" Type="int" />
+        </EntityType>
+        <EntityType Name="ForumPost">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ForumId" Type="int" />
+          <Property Name="UserId" Type="int" />
+          <Property Name="Text" Type="nvarchar(max)" />
+          <Property Name="CreatedOnUtc" Type="datetime2" Precision="7" />
+          <Property Name="UpdatedOnUtc" Type="datetime2" Precision="7" />
+        </EntityType>
+        <EntityType Name="ForumTwo">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserId" Type="int" Nullable="false" />
+          <Property Name="Subject" Type="nvarchar(max)" />
+          <Property Name="LastPostId" Type="int" />
+          <Property Name="LastPostUserId" Type="int" />
+          <Property Name="CreatedOnUtc" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="UpdatedOnUtc" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="LatestComment" Type="nvarchar(max)" />
+          <Property Name="GameId" Type="int" />
+        </EntityType>
+        <EntityType Name="ForumTwoPost">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ForumId" Type="int" />
+          <Property Name="UserId" Type="int" />
+          <Property Name="Text" Type="nvarchar(max)" />
+          <Property Name="CreatedOnUtc" Type="datetime2" Precision="7" />
+          <Property Name="UpdatedOnUtc" Type="datetime2" Precision="7" />
+        </EntityType>
+        <EntityType Name="FreeGameMenu">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Open" Type="nchar" MaxLength="50" />
+          <Property Name="Jodi" Type="nchar" MaxLength="50" />
+          <Property Name="Panna" Type="nchar" MaxLength="50" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="UpdatedDate" Type="datetime" />
+          <Property Name="MenuId" Type="int" />
+        </EntityType>
+        <EntityType Name="GameChart">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="GameId" Type="int" Nullable="false" />
+          <Property Name="OpenPatty" Type="nvarchar(max)" />
+          <Property Name="Jodi" Type="nvarchar(max)" />
+          <Property Name="ClosePatty" Type="nvarchar(max)" />
+          <Property Name="ChartDate" Type="datetime" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="UpdatedDate" Type="datetime" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="WeekStartDate" Type="datetime" />
+          <Property Name="WeekEndDate" Type="datetime" />
+          <Property Name="WeekNumber" Type="int" />
+          <Property Name="WeekDay" Type="nvarchar" MaxLength="60" />
+        </EntityType>
+        <EntityType Name="MenuResultDetail">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="OpenOne" Type="nvarchar(max)" />
+          <Property Name="OpenTwo" Type="nvarchar(max)" />
+          <Property Name="CloseOne" Type="nvarchar(max)" />
+          <Property Name="CloseTwo" Type="nvarchar(max)" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="UpdatedDate" Type="datetime" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="IsBlocked" Type="bit" />
+          <Property Name="MenuId" Type="int" Nullable="false" />
+          <Property Name="WeekStartDate" Type="datetime" />
+          <Property Name="WeekEndDate" Type="datetime" />
+          <Property Name="WeekNumber" Type="int" />
+          <Property Name="WeekDay" Type="nvarchar(max)" />
+        </EntityType>
+        <EntityType Name="OTPVerification">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="MobileNumber" Type="varchar" MaxLength="50" />
+          <Property Name="OTP" Type="varchar" MaxLength="10" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="UpdatedDate" Type="datetime" />
+          <Property Name="APIResponse" Type="varchar" MaxLength="1000" />
+          <Property Name="SMSType" Type="varchar" MaxLength="50" />
+          <Property Name="IsOTPVerified" Type="bit" />
+          <Property Name="StringColumn1" Type="varchar" MaxLength="500" />
+          <Property Name="SMSMessage" Type="varchar" MaxLength="500" />
+        </EntityType>
+        <EntityType Name="Report">
+          <Key>
+            <PropertyRef Name="ReportId" />
+          </Key>
+          <Property Name="ReportId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="SearchedUserId" Type="int" />
+          <Property Name="SearchingUserId" Type="int" />
+          <Property Name="SearchedDateTime" Type="datetime" />
+        </EntityType>
+        <EntityType Name="ResultMenu">
+          <Key>
+            <PropertyRef Name="MenuId" />
+          </Key>
+          <Property Name="MenuId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="MenuName" Type="nvarchar(max)" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="IsBlocked" Type="bit" />
+          <Property Name="OpenOne" Type="nchar" MaxLength="10" />
+          <Property Name="OpenTwo" Type="nchar" MaxLength="10" />
+          <Property Name="ClosedOne" Type="nchar" MaxLength="10" />
+          <Property Name="ClosedTwo" Type="nchar" MaxLength="10" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="UpdatedDate" Type="datetime" />
+          <Property Name="IsAdmin" Type="bit" />
+          <Property Name="OpenTime" Type="time" Precision="7" />
+          <Property Name="CloseTime" Type="time" Precision="7" />
+          <Property Name="PanelDisplayName" Type="varchar" MaxLength="150" />
+          <Property Name="DisplayOrder" Type="int" />
+          <Property Name="MarketDays" Type="int" />
+          <Property Name="ChartStartDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="ResultMenuOption">
+          <Key>
+            <PropertyRef Name="MenuOptionId" />
+          </Key>
+          <Property Name="MenuOptionId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ResultMenuId" Type="int" />
+          <Property Name="Option" Type="varchar" MaxLength="500" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="UpdatedTime" Type="datetime" />
+        </EntityType>
+        <EntityType Name="Setting">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="200" />
+          <Property Name="Value" Type="nvarchar(max)" />
+          <Property Name="IsActive" Type="bit" />
+        </EntityType>
+        <EntityType Name="User">
+          <Key>
+            <PropertyRef Name="UserId" />
+          </Key>
+          <Property Name="UserId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserName" Type="nvarchar" MaxLength="50" />
+          <Property Name="MobileNumber" Type="nchar" MaxLength="10" />
+          <Property Name="EmailId" Type="nvarchar(max)" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="IsBlocked" Type="bit" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="UpdatedDate" Type="datetime" />
+          <Property Name="Password" Type="nchar" MaxLength="20" />
+          <Property Name="TotalPoints" Type="int" />
+          <Property Name="IsApproved" Type="bit" />
+          <Property Name="IsAdmin" Type="bit" />
+          <Property Name="DOB" Type="datetime" />
+          <Property Name="Gender" Type="bit" />
+          <Property Name="TotalPosts" Type="int" />
+          <Property Name="OTP" Type="varchar" MaxLength="200" />
+          <Property Name="ImagePath" Type="varchar" MaxLength="200" />
+          <Property Name="City" Type="varchar" MaxLength="200" />
+          <Property Name="IsUserExpert" Type="bit" />
+          <Property Name="IsClient" Type="bit" />
+        </EntityType>
+        <EntityType Name="UserPlayGame">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserId" Type="int" />
+          <Property Name="MenuOptionId" Type="int" />
+          <Property Name="PointsToBid" Type="int" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="UpdatedDate" Type="datetime" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="GameResult" Type="varchar" MaxLength="20" />
+          <Property Name="BidValue" Type="int" />
+          <Property Name="BidOption" Type="int" />
+        </EntityType>
+        <EntityType Name="UserPointHistory">
+          <Key>
+            <PropertyRef Name="HistoryId" />
+          </Key>
+          <Property Name="HistoryId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserId" Type="int" />
+          <Property Name="Points" Type="int" />
+          <Property Name="PointType" Type="nchar" MaxLength="10" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="IsActive" Type="bit" />
+        </EntityType>
+        <Association Name="FK__GameChart__GameI__5FB337D6">
+          <End Role="ResultMenu" Type="Self.ResultMenu" Multiplicity="1" />
+          <End Role="GameChart" Type="Self.GameChart" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenu">
+              <PropertyRef Name="MenuId" />
+            </Principal>
+            <Dependent Role="GameChart">
+              <PropertyRef Name="GameId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__MenuResul__MenuI__619B8048">
+          <End Role="ResultMenu" Type="Self.ResultMenu" Multiplicity="1" />
+          <End Role="MenuResultDetail" Type="Self.MenuResultDetail" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenu">
+              <PropertyRef Name="MenuId" />
+            </Principal>
+            <Dependent Role="MenuResultDetail">
+              <PropertyRef Name="MenuId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_BestForum_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="1" />
+          <End Role="BestForum" Type="Self.BestForum" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="BestForum">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Forum_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="1" />
+          <End Role="Forum" Type="Self.Forum" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Forum">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ForumPost_Forum_ForumId">
+          <End Role="Forum" Type="Self.Forum" Multiplicity="0..1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="ForumPost" Type="Self.ForumPost" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Forum">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="ForumPost">
+              <PropertyRef Name="ForumId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ForumPost_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="0..1" />
+          <End Role="ForumPost" Type="Self.ForumPost" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ForumPost">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ForumTwo_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="1" />
+          <End Role="ForumTwo" Type="Self.ForumTwo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ForumTwo">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ForumTwoPost_ForumTwo_ForumId">
+          <End Role="ForumTwo" Type="Self.ForumTwo" Multiplicity="0..1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="ForumTwoPost" Type="Self.ForumTwoPost" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ForumTwo">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="ForumTwoPost">
+              <PropertyRef Name="ForumId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ForumTwoPost_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="0..1" />
+          <End Role="ForumTwoPost" Type="Self.ForumTwoPost" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ForumTwoPost">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_GameChart_ResultMenu">
+          <End Role="ResultMenu" Type="Self.ResultMenu" Multiplicity="1" />
+          <End Role="GameChart" Type="Self.GameChart" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenu">
+              <PropertyRef Name="MenuId" />
+            </Principal>
+            <Dependent Role="GameChart">
+              <PropertyRef Name="GameId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_MenuResultDetail_ResultMenu">
+          <End Role="ResultMenu" Type="Self.ResultMenu" Multiplicity="1" />
+          <End Role="MenuResultDetail" Type="Self.MenuResultDetail" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenu">
+              <PropertyRef Name="MenuId" />
+            </Principal>
+            <Dependent Role="MenuResultDetail">
+              <PropertyRef Name="MenuId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ResultMenuOption_ResultMenu_MenuId">
+          <End Role="ResultMenu" Type="Self.ResultMenu" Multiplicity="0..1" />
+          <End Role="ResultMenuOption" Type="Self.ResultMenuOption" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenu">
+              <PropertyRef Name="MenuId" />
+            </Principal>
+            <Dependent Role="ResultMenuOption">
+              <PropertyRef Name="ResultMenuId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_UserPlayGame_ResultMenuOption_MenuOptionId">
+          <End Role="ResultMenuOption" Type="Self.ResultMenuOption" Multiplicity="0..1" />
+          <End Role="UserPlayGame" Type="Self.UserPlayGame" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenuOption">
+              <PropertyRef Name="MenuOptionId" />
+            </Principal>
+            <Dependent Role="UserPlayGame">
+              <PropertyRef Name="MenuOptionId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_UserPlayGame_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="0..1" />
+          <End Role="UserPlayGame" Type="Self.UserPlayGame" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="UserPlayGame">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_UserPointHistory_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="0..1" />
+          <End Role="UserPointHistory" Type="Self.UserPointHistory" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="UserPointHistory">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Function Name="AllReports" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="AllTimeReport" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="GameChartPanel" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="gameId" Type="int" Mode="In" />
+          <Parameter Name="gameTypeId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="GameChartPanel1" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="gameId" Type="int" Mode="In" />
+          <Parameter Name="gameTypeId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="RecordMenuPanel" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="MenuId" Type="int" Mode="In" />
+        </Function>
+        <Function Name="Reports" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="TodayReport" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="UpdateGameResult" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="menuId" Type="int" Mode="In" />
+          <Parameter Name="menuOptionId" Type="int" Mode="In" />
+          <Parameter Name="bidValue" Type="int" Mode="In" />
+        </Function>
+        <Function Name="YesterdayReport" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <EntityContainer Name="ksm_amanModelStoreContainer">
+          <EntitySet Name="BestForum" EntityType="Self.BestForum" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Forum" EntityType="Self.Forum" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ForumPost" EntityType="Self.ForumPost" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ForumTwo" EntityType="Self.ForumTwo" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ForumTwoPost" EntityType="Self.ForumTwoPost" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="FreeGameMenu" EntityType="Self.FreeGameMenu" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="GameChart" EntityType="Self.GameChart" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MenuResultDetail" EntityType="Self.MenuResultDetail" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="OTPVerification" EntityType="Self.OTPVerification" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Report" EntityType="Self.Report" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ResultMenu" EntityType="Self.ResultMenu" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ResultMenuOption" EntityType="Self.ResultMenuOption" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Setting" EntityType="Self.Setting" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="User" EntityType="Self.User" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="UserPlayGame" EntityType="Self.UserPlayGame" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="UserPointHistory" EntityType="Self.UserPointHistory" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK__GameChart__GameI__5FB337D6" Association="Self.FK__GameChart__GameI__5FB337D6">
+            <End Role="ResultMenu" EntitySet="ResultMenu" />
+            <End Role="GameChart" EntitySet="GameChart" />
+          </AssociationSet>
+          <AssociationSet Name="FK__MenuResul__MenuI__619B8048" Association="Self.FK__MenuResul__MenuI__619B8048">
+            <End Role="ResultMenu" EntitySet="ResultMenu" />
+            <End Role="MenuResultDetail" EntitySet="MenuResultDetail" />
+          </AssociationSet>
+          <AssociationSet Name="FK_BestForum_User_UserId" Association="Self.FK_BestForum_User_UserId">
+            <End Role="User" EntitySet="User" />
+            <End Role="BestForum" EntitySet="BestForum" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Forum_User_UserId" Association="Self.FK_Forum_User_UserId">
+            <End Role="User" EntitySet="User" />
+            <End Role="Forum" EntitySet="Forum" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ForumPost_Forum_ForumId" Association="Self.FK_ForumPost_Forum_ForumId">
+            <End Role="Forum" EntitySet="Forum" />
+            <End Role="ForumPost" EntitySet="ForumPost" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ForumPost_User_UserId" Association="Self.FK_ForumPost_User_UserId">
+            <End Role="User" EntitySet="User" />
+            <End Role="ForumPost" EntitySet="ForumPost" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ForumTwo_User_UserId" Association="Self.FK_ForumTwo_User_UserId">
+            <End Role="User" EntitySet="User" />
+            <End Role="ForumTwo" EntitySet="ForumTwo" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ForumTwoPost_ForumTwo_ForumId" Association="Self.FK_ForumTwoPost_ForumTwo_ForumId">
+            <End Role="ForumTwo" EntitySet="ForumTwo" />
+            <End Role="ForumTwoPost" EntitySet="ForumTwoPost" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ForumTwoPost_User_UserId" Association="Self.FK_ForumTwoPost_User_UserId">
+            <End Role="User" EntitySet="User" />
+            <End Role="ForumTwoPost" EntitySet="ForumTwoPost" />
+          </AssociationSet>
+          <AssociationSet Name="FK_GameChart_ResultMenu" Association="Self.FK_GameChart_ResultMenu">
+            <End Role="ResultMenu" EntitySet="ResultMenu" />
+            <End Role="GameChart" EntitySet="GameChart" />
+          </AssociationSet>
+          <AssociationSet Name="FK_MenuResultDetail_ResultMenu" Association="Self.FK_MenuResultDetail_ResultMenu">
+            <End Role="ResultMenu" EntitySet="ResultMenu" />
+            <End Role="MenuResultDetail" EntitySet="MenuResultDetail" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ResultMenuOption_ResultMenu_MenuId" Association="Self.FK_ResultMenuOption_ResultMenu_MenuId">
+            <End Role="ResultMenu" EntitySet="ResultMenu" />
+            <End Role="ResultMenuOption" EntitySet="ResultMenuOption" />
+          </AssociationSet>
+          <AssociationSet Name="FK_UserPlayGame_ResultMenuOption_MenuOptionId" Association="Self.FK_UserPlayGame_ResultMenuOption_MenuOptionId">
+            <End Role="ResultMenuOption" EntitySet="ResultMenuOption" />
+            <End Role="UserPlayGame" EntitySet="UserPlayGame" />
+          </AssociationSet>
+          <AssociationSet Name="FK_UserPlayGame_User_UserId" Association="Self.FK_UserPlayGame_User_UserId">
+            <End Role="User" EntitySet="User" />
+            <End Role="UserPlayGame" EntitySet="UserPlayGame" />
+          </AssociationSet>
+          <AssociationSet Name="FK_UserPointHistory_User_UserId" Association="Self.FK_UserPointHistory_User_UserId">
+            <End Role="User" EntitySet="User" />
+            <End Role="UserPointHistory" EntitySet="UserPointHistory" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="ksm_amanModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="BestForum">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserId" Type="Int32" Nullable="false" />
+          <Property Name="Subject" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="LastPostId" Type="Int32" />
+          <Property Name="LastPostUserId" Type="Int32" />
+          <Property Name="CreatedOnUtc" Type="DateTime" Precision="7" />
+          <Property Name="UpdatedOnUtc" Type="DateTime" Precision="7" />
+          <Property Name="LatestComment" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="GameId" Type="Int32" />
+          <NavigationProperty Name="User" Relationship="Self.FK_BestForum_User_UserId" FromRole="BestForum" ToRole="User" />
+        </EntityType>
+        <EntityType Name="Forum">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserId" Type="Int32" Nullable="false" />
+          <Property Name="Subject" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="LastPostId" Type="Int32" />
+          <Property Name="LastPostUserId" Type="Int32" />
+          <Property Name="CreatedOnUtc" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="UpdatedOnUtc" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="LatestComment" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="GameId" Type="Int32" />
+          <NavigationProperty Name="User" Relationship="Self.FK_Forum_User_UserId" FromRole="Forum" ToRole="User" />
+          <NavigationProperty Name="ForumPosts" Relationship="Self.FK_ForumPost_Forum_ForumId" FromRole="Forum" ToRole="ForumPost" />
+        </EntityType>
+        <EntityType Name="ForumPost">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ForumId" Type="Int32" />
+          <Property Name="UserId" Type="Int32" />
+          <Property Name="Text" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedOnUtc" Type="DateTime" Precision="7" />
+          <Property Name="UpdatedOnUtc" Type="DateTime" Precision="7" />
+          <NavigationProperty Name="Forum" Relationship="Self.FK_ForumPost_Forum_ForumId" FromRole="ForumPost" ToRole="Forum" />
+          <NavigationProperty Name="User" Relationship="Self.FK_ForumPost_User_UserId" FromRole="ForumPost" ToRole="User" />
+        </EntityType>
+        <EntityType Name="ForumTwo">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserId" Type="Int32" Nullable="false" />
+          <Property Name="Subject" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="LastPostId" Type="Int32" />
+          <Property Name="LastPostUserId" Type="Int32" />
+          <Property Name="CreatedOnUtc" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="UpdatedOnUtc" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="LatestComment" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="GameId" Type="Int32" />
+          <NavigationProperty Name="User" Relationship="Self.FK_ForumTwo_User_UserId" FromRole="ForumTwo" ToRole="User" />
+          <NavigationProperty Name="ForumTwoPosts" Relationship="Self.FK_ForumTwoPost_ForumTwo_ForumId" FromRole="ForumTwo" ToRole="ForumTwoPost" />
+        </EntityType>
+        <EntityType Name="ForumTwoPost">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ForumId" Type="Int32" />
+          <Property Name="UserId" Type="Int32" />
+          <Property Name="Text" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedOnUtc" Type="DateTime" Precision="7" />
+          <Property Name="UpdatedOnUtc" Type="DateTime" Precision="7" />
+          <NavigationProperty Name="ForumTwo" Relationship="Self.FK_ForumTwoPost_ForumTwo_ForumId" FromRole="ForumTwoPost" ToRole="ForumTwo" />
+          <NavigationProperty Name="User" Relationship="Self.FK_ForumTwoPost_User_UserId" FromRole="ForumTwoPost" ToRole="User" />
+        </EntityType>
+        <EntityType Name="FreeGameMenu">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Open" Type="String" MaxLength="50" FixedLength="true" Unicode="true" />
+          <Property Name="Jodi" Type="String" MaxLength="50" FixedLength="true" Unicode="true" />
+          <Property Name="Panna" Type="String" MaxLength="50" FixedLength="true" Unicode="true" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="UpdatedDate" Type="DateTime" Precision="3" />
+          <Property Name="MenuId" Type="Int32" />
+        </EntityType>
+        <EntityType Name="GameChart">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="GameId" Type="Int32" Nullable="false" />
+          <Property Name="OpenPatty" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Jodi" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="ClosePatty" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="ChartDate" Type="DateTime" Precision="3" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="UpdatedDate" Type="DateTime" Precision="3" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="WeekStartDate" Type="DateTime" Precision="3" />
+          <Property Name="WeekEndDate" Type="DateTime" Precision="3" />
+          <Property Name="WeekNumber" Type="Int32" />
+          <Property Name="WeekDay" Type="String" MaxLength="60" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="ResultMenu" Relationship="Self.FK__GameChart__GameI__09746778" FromRole="GameChart" ToRole="ResultMenu" />
+          <NavigationProperty Name="ResultMenu1" Relationship="Self.FK_GameChart_ResultMenu" FromRole="GameChart" ToRole="ResultMenu" />
+        </EntityType>
+        <EntityType Name="MenuResultDetail">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="OpenOne" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="OpenTwo" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CloseOne" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CloseTwo" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="UpdatedDate" Type="DateTime" Precision="3" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="IsBlocked" Type="Boolean" />
+          <Property Name="MenuId" Type="Int32" Nullable="false" />
+          <Property Name="WeekStartDate" Type="DateTime" Precision="3" />
+          <Property Name="WeekEndDate" Type="DateTime" Precision="3" />
+          <Property Name="WeekNumber" Type="Int32" />
+          <Property Name="WeekDay" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="ResultMenu" Relationship="Self.FK__MenuResul__MenuI__73852659" FromRole="MenuResultDetail" ToRole="ResultMenu" />
+          <NavigationProperty Name="ResultMenu1" Relationship="Self.FK_MenuResultDetail_ResultMenu" FromRole="MenuResultDetail" ToRole="ResultMenu" />
+        </EntityType>
+        <EntityType Name="ResultMenu">
+          <Key>
+            <PropertyRef Name="MenuId" />
+          </Key>
+          <Property Name="MenuId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="MenuName" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="IsBlocked" Type="Boolean" />
+          <Property Name="OpenOne" Type="String" MaxLength="10" FixedLength="true" Unicode="true" />
+          <Property Name="OpenTwo" Type="String" MaxLength="10" FixedLength="true" Unicode="true" />
+          <Property Name="ClosedOne" Type="String" MaxLength="10" FixedLength="true" Unicode="true" />
+          <Property Name="ClosedTwo" Type="String" MaxLength="10" FixedLength="true" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="UpdatedDate" Type="DateTime" Precision="3" />
+          <Property Name="IsAdmin" Type="Boolean" />
+          <Property Name="OpenTime" Type="Time" Precision="7" />
+          <Property Name="CloseTime" Type="Time" Precision="7" />
+          <Property Name="PanelDisplayName" Type="String" MaxLength="150" FixedLength="false" Unicode="false" />
+          <Property Name="DisplayOrder" Type="Int32" />
+          <NavigationProperty Name="GameCharts" Relationship="Self.FK__GameChart__GameI__09746778" FromRole="ResultMenu" ToRole="GameChart" />
+          <NavigationProperty Name="GameCharts1" Relationship="Self.FK_GameChart_ResultMenu" FromRole="ResultMenu" ToRole="GameChart" />
+          <NavigationProperty Name="MenuResultDetails" Relationship="Self.FK__MenuResul__MenuI__73852659" FromRole="ResultMenu" ToRole="MenuResultDetail" />
+          <NavigationProperty Name="MenuResultDetails1" Relationship="Self.FK_MenuResultDetail_ResultMenu" FromRole="ResultMenu" ToRole="MenuResultDetail" />
+          <NavigationProperty Name="ResultMenuOptions" Relationship="Self.FK_ResultMenuOption_ResultMenu_MenuId" FromRole="ResultMenu" ToRole="ResultMenuOption" />
+          <Property Name="MarketDays" Type="Int32" />
+          <Property Name="ChartStartDate" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="ResultMenuOption">
+          <Key>
+            <PropertyRef Name="MenuOptionId" />
+          </Key>
+          <Property Name="MenuOptionId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ResultMenuId" Type="Int32" />
+          <Property Name="Option" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="UpdatedTime" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="ResultMenu" Relationship="Self.FK_ResultMenuOption_ResultMenu_MenuId" FromRole="ResultMenuOption" ToRole="ResultMenu" />
+          <NavigationProperty Name="UserPlayGames" Relationship="Self.FK_UserPlayGame_ResultMenuOption_MenuOptionId" FromRole="ResultMenuOption" ToRole="UserPlayGame" />
+        </EntityType>
+        <EntityType Name="User">
+          <Key>
+            <PropertyRef Name="UserId" />
+          </Key>
+          <Property Name="UserId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="MobileNumber" Type="String" MaxLength="10" FixedLength="true" Unicode="true" />
+          <Property Name="EmailId" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="IsBlocked" Type="Boolean" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="UpdatedDate" Type="DateTime" Precision="3" />
+          <Property Name="Password" Type="String" MaxLength="20" FixedLength="true" Unicode="true" />
+          <Property Name="TotalPoints" Type="Int32" />
+          <Property Name="IsApproved" Type="Boolean" />
+          <Property Name="IsAdmin" Type="Boolean" />
+          <Property Name="DOB" Type="DateTime" Precision="3" />
+          <Property Name="Gender" Type="Boolean" />
+          <Property Name="TotalPosts" Type="Int32" />
+          <Property Name="OTP" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="ImagePath" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="City" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="IsUserExpert" Type="Boolean" />
+          <NavigationProperty Name="BestForums" Relationship="Self.FK_BestForum_User_UserId" FromRole="User" ToRole="BestForum" />
+          <NavigationProperty Name="Fora" Relationship="Self.FK_Forum_User_UserId" FromRole="User" ToRole="Forum" />
+          <NavigationProperty Name="ForumPosts" Relationship="Self.FK_ForumPost_User_UserId" FromRole="User" ToRole="ForumPost" />
+          <NavigationProperty Name="ForumTwoes" Relationship="Self.FK_ForumTwo_User_UserId" FromRole="User" ToRole="ForumTwo" />
+          <NavigationProperty Name="ForumTwoPosts" Relationship="Self.FK_ForumTwoPost_User_UserId" FromRole="User" ToRole="ForumTwoPost" />
+          <NavigationProperty Name="UserPlayGames" Relationship="Self.FK_UserPlayGame_User_UserId" FromRole="User" ToRole="UserPlayGame" />
+          <NavigationProperty Name="UserPointHistories" Relationship="Self.FK_UserPointHistory_User_UserId" FromRole="User" ToRole="UserPointHistory" />
+          <Property Name="IsClient" Type="Boolean" />
+        </EntityType>
+        <EntityType Name="UserPlayGame">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserId" Type="Int32" />
+          <Property Name="MenuOptionId" Type="Int32" />
+          <Property Name="PointsToBid" Type="Int32" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="UpdatedDate" Type="DateTime" Precision="3" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="GameResult" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="BidValue" Type="Int32" />
+          <Property Name="BidOption" Type="Int32" />
+          <NavigationProperty Name="ResultMenuOption" Relationship="Self.FK_UserPlayGame_ResultMenuOption_MenuOptionId" FromRole="UserPlayGame" ToRole="ResultMenuOption" />
+          <NavigationProperty Name="User" Relationship="Self.FK_UserPlayGame_User_UserId" FromRole="UserPlayGame" ToRole="User" />
+        </EntityType>
+        <EntityType Name="UserPointHistory">
+          <Key>
+            <PropertyRef Name="HistoryId" />
+          </Key>
+          <Property Name="HistoryId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserId" Type="Int32" />
+          <Property Name="Points" Type="Int32" />
+          <Property Name="PointType" Type="String" MaxLength="10" FixedLength="true" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="IsActive" Type="Boolean" />
+          <NavigationProperty Name="User" Relationship="Self.FK_UserPointHistory_User_UserId" FromRole="UserPointHistory" ToRole="User" />
+        </EntityType>
+        <Association Name="FK_BestForum_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="1" />
+          <End Role="BestForum" Type="Self.BestForum" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="BestForum">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Forum_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="1" />
+          <End Role="Forum" Type="Self.Forum" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Forum">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ForumPost_Forum_ForumId">
+          <End Role="Forum" Type="Self.Forum" Multiplicity="0..1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="ForumPost" Type="Self.ForumPost" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Forum">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="ForumPost">
+              <PropertyRef Name="ForumId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ForumPost_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="0..1" />
+          <End Role="ForumPost" Type="Self.ForumPost" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ForumPost">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ForumTwo_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="1" />
+          <End Role="ForumTwo" Type="Self.ForumTwo" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ForumTwo">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ForumTwoPost_ForumTwo_ForumId">
+          <End Role="ForumTwo" Type="Self.ForumTwo" Multiplicity="0..1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="ForumTwoPost" Type="Self.ForumTwoPost" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ForumTwo">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="ForumTwoPost">
+              <PropertyRef Name="ForumId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ForumTwoPost_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="0..1" />
+          <End Role="ForumTwoPost" Type="Self.ForumTwoPost" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ForumTwoPost">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__GameChart__GameI__09746778">
+          <End Role="ResultMenu" Type="Self.ResultMenu" Multiplicity="1" />
+          <End Role="GameChart" Type="Self.GameChart" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenu">
+              <PropertyRef Name="MenuId" />
+            </Principal>
+            <Dependent Role="GameChart">
+              <PropertyRef Name="GameId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_GameChart_ResultMenu">
+          <End Role="ResultMenu" Type="Self.ResultMenu" Multiplicity="1" />
+          <End Role="GameChart" Type="Self.GameChart" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenu">
+              <PropertyRef Name="MenuId" />
+            </Principal>
+            <Dependent Role="GameChart">
+              <PropertyRef Name="GameId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__MenuResul__MenuI__73852659">
+          <End Role="ResultMenu" Type="Self.ResultMenu" Multiplicity="1" />
+          <End Role="MenuResultDetail" Type="Self.MenuResultDetail" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenu">
+              <PropertyRef Name="MenuId" />
+            </Principal>
+            <Dependent Role="MenuResultDetail">
+              <PropertyRef Name="MenuId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_MenuResultDetail_ResultMenu">
+          <End Role="ResultMenu" Type="Self.ResultMenu" Multiplicity="1" />
+          <End Role="MenuResultDetail" Type="Self.MenuResultDetail" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenu">
+              <PropertyRef Name="MenuId" />
+            </Principal>
+            <Dependent Role="MenuResultDetail">
+              <PropertyRef Name="MenuId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ResultMenuOption_ResultMenu_MenuId">
+          <End Role="ResultMenu" Type="Self.ResultMenu" Multiplicity="0..1" />
+          <End Role="ResultMenuOption" Type="Self.ResultMenuOption" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenu">
+              <PropertyRef Name="MenuId" />
+            </Principal>
+            <Dependent Role="ResultMenuOption">
+              <PropertyRef Name="ResultMenuId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_UserPlayGame_ResultMenuOption_MenuOptionId">
+          <End Role="ResultMenuOption" Type="Self.ResultMenuOption" Multiplicity="0..1" />
+          <End Role="UserPlayGame" Type="Self.UserPlayGame" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ResultMenuOption">
+              <PropertyRef Name="MenuOptionId" />
+            </Principal>
+            <Dependent Role="UserPlayGame">
+              <PropertyRef Name="MenuOptionId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_UserPlayGame_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="0..1" />
+          <End Role="UserPlayGame" Type="Self.UserPlayGame" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="UserPlayGame">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_UserPointHistory_User_UserId">
+          <End Role="User" Type="Self.User" Multiplicity="0..1" />
+          <End Role="UserPointHistory" Type="Self.UserPointHistory" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="UserPointHistory">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="KSMEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="BestForums" EntityType="Self.BestForum" />
+          <EntitySet Name="Fora" EntityType="Self.Forum" />
+          <EntitySet Name="ForumPosts" EntityType="Self.ForumPost" />
+          <EntitySet Name="ForumTwoes" EntityType="Self.ForumTwo" />
+          <EntitySet Name="ForumTwoPosts" EntityType="Self.ForumTwoPost" />
+          <EntitySet Name="FreeGameMenus" EntityType="Self.FreeGameMenu" />
+          <EntitySet Name="GameCharts" EntityType="Self.GameChart" />
+          <EntitySet Name="MenuResultDetails" EntityType="Self.MenuResultDetail" />
+          <EntitySet Name="ResultMenus" EntityType="Self.ResultMenu" />
+          <EntitySet Name="ResultMenuOptions" EntityType="Self.ResultMenuOption" />
+          <EntitySet Name="Users" EntityType="Self.User" />
+          <EntitySet Name="UserPlayGames" EntityType="Self.UserPlayGame" />
+          <EntitySet Name="UserPointHistories" EntityType="Self.UserPointHistory" />
+          <AssociationSet Name="FK_BestForum_User_UserId" Association="Self.FK_BestForum_User_UserId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="BestForum" EntitySet="BestForums" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Forum_User_UserId" Association="Self.FK_Forum_User_UserId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="Forum" EntitySet="Fora" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ForumPost_Forum_ForumId" Association="Self.FK_ForumPost_Forum_ForumId">
+            <End Role="Forum" EntitySet="Fora" />
+            <End Role="ForumPost" EntitySet="ForumPosts" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ForumPost_User_UserId" Association="Self.FK_ForumPost_User_UserId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="ForumPost" EntitySet="ForumPosts" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ForumTwo_User_UserId" Association="Self.FK_ForumTwo_User_UserId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="ForumTwo" EntitySet="ForumTwoes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ForumTwoPost_ForumTwo_ForumId" Association="Self.FK_ForumTwoPost_ForumTwo_ForumId">
+            <End Role="ForumTwo" EntitySet="ForumTwoes" />
+            <End Role="ForumTwoPost" EntitySet="ForumTwoPosts" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ForumTwoPost_User_UserId" Association="Self.FK_ForumTwoPost_User_UserId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="ForumTwoPost" EntitySet="ForumTwoPosts" />
+          </AssociationSet>
+          <AssociationSet Name="FK__GameChart__GameI__09746778" Association="Self.FK__GameChart__GameI__09746778">
+            <End Role="ResultMenu" EntitySet="ResultMenus" />
+            <End Role="GameChart" EntitySet="GameCharts" />
+          </AssociationSet>
+          <AssociationSet Name="FK_GameChart_ResultMenu" Association="Self.FK_GameChart_ResultMenu">
+            <End Role="ResultMenu" EntitySet="ResultMenus" />
+            <End Role="GameChart" EntitySet="GameCharts" />
+          </AssociationSet>
+          <AssociationSet Name="FK__MenuResul__MenuI__73852659" Association="Self.FK__MenuResul__MenuI__73852659">
+            <End Role="ResultMenu" EntitySet="ResultMenus" />
+            <End Role="MenuResultDetail" EntitySet="MenuResultDetails" />
+          </AssociationSet>
+          <AssociationSet Name="FK_MenuResultDetail_ResultMenu" Association="Self.FK_MenuResultDetail_ResultMenu">
+            <End Role="ResultMenu" EntitySet="ResultMenus" />
+            <End Role="MenuResultDetail" EntitySet="MenuResultDetails" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ResultMenuOption_ResultMenu_MenuId" Association="Self.FK_ResultMenuOption_ResultMenu_MenuId">
+            <End Role="ResultMenu" EntitySet="ResultMenus" />
+            <End Role="ResultMenuOption" EntitySet="ResultMenuOptions" />
+          </AssociationSet>
+          <AssociationSet Name="FK_UserPlayGame_ResultMenuOption_MenuOptionId" Association="Self.FK_UserPlayGame_ResultMenuOption_MenuOptionId">
+            <End Role="ResultMenuOption" EntitySet="ResultMenuOptions" />
+            <End Role="UserPlayGame" EntitySet="UserPlayGames" />
+          </AssociationSet>
+          <AssociationSet Name="FK_UserPlayGame_User_UserId" Association="Self.FK_UserPlayGame_User_UserId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="UserPlayGame" EntitySet="UserPlayGames" />
+          </AssociationSet>
+          <AssociationSet Name="FK_UserPointHistory_User_UserId" Association="Self.FK_UserPointHistory_User_UserId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="UserPointHistory" EntitySet="UserPointHistories" />
+          </AssociationSet>
+          <FunctionImport Name="GameChartPanel" ReturnType="Collection(ksm_amanModel.GameChartPanel_Result)">
+            <Parameter Name="gameId" Mode="In" Type="Int32" />
+            <Parameter Name="gameTypeId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="GameChartPanel1" ReturnType="Collection(ksm_amanModel.GameChartPanel1_Result)">
+            <Parameter Name="gameId" Mode="In" Type="Int32" />
+            <Parameter Name="gameTypeId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="RecordMenuPanel" ReturnType="Collection(ksm_amanModel.RecordMenuPanel_Result)">
+          <Parameter Name="MenuId" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="UpdateGameResult">
+            <Parameter Name="menuId" Mode="In" Type="Int32" />
+            <Parameter Name="menuOptionId" Mode="In" Type="Int32" />
+            <Parameter Name="bidValue" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="Reports1" ReturnType="Collection(ksm_amanModel.Reports1_Result)" />
+          <FunctionImport Name="AllReports" ReturnType="Collection(ksm_amanModel.AllReports_Result)" />
+          <EntitySet Name="Reports" EntityType="ksm_amanModel.Report" />
+          <FunctionImport Name="AllTimeReport" ReturnType="Collection(ksm_amanModel.AllTimeReport_Result1)" />
+          <FunctionImport Name="TodayReport" ReturnType="Collection(ksm_amanModel.TodayReport_Result1)" />
+          <FunctionImport Name="YesterdayReport" ReturnType="Collection(ksm_amanModel.YesterdayReport_Result1)" />
+          <EntitySet Name="OTPVerifications" EntityType="ksm_amanModel.OTPVerification" />
+          <EntitySet Name="Settings" EntityType="ksm_amanModel.Setting" />
+        </EntityContainer>
+        <ComplexType Name="GameChartPanel_Result">
+          <Property Type="DateTime" Name="dt" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="chartdate" Nullable="true" Precision="23" />
+          <Property Type="String" Name="OpenPatty" Nullable="false" />
+          <Property Type="String" Name="Jodi" Nullable="false" />
+          <Property Type="String" Name="ClosePatty" Nullable="false" />
+          <Property Type="DateTime" Name="WeekStartDate" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="WeekEndDate" Nullable="true" Precision="23" />
+          <Property Type="Int32" Name="WeekNumber" Nullable="true" />
+          <Property Type="String" Name="weekday" Nullable="true" MaxLength="30" />
+        </ComplexType>
+        <ComplexType Name="GameChartPanel1_Result">
+          <Property Type="DateTime" Name="dt" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="chartdate" Nullable="true" Precision="23" />
+          <Property Type="String" Name="OpenPatty" Nullable="false" />
+          <Property Type="String" Name="Jodi" Nullable="false" />
+          <Property Type="String" Name="ClosePatty" Nullable="false" />
+          <Property Type="DateTime" Name="WeekStartDate" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="WeekEndDate" Nullable="true" Precision="23" />
+          <Property Type="Int32" Name="WeekNumber" Nullable="true" />
+          <Property Type="String" Name="weekday" Nullable="true" MaxLength="30" />
+        </ComplexType>
+        <ComplexType Name="RecordMenuPanel_Result">
+          <Property Type="Int32" Name="Id" Nullable="false" />
+          <Property Type="String" Name="OpenOne" Nullable="true" />
+          <Property Type="String" Name="OpenTwo" Nullable="true" />
+          <Property Type="String" Name="CloseOne" Nullable="true" />
+          <Property Type="String" Name="CloseTwo" Nullable="true" />
+          <Property Type="DateTime" Name="CreatedDate" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="UpdatedDate" Nullable="true" Precision="23" />
+          <Property Type="Boolean" Name="IsActive" Nullable="true" />
+          <Property Type="Boolean" Name="IsBlocked" Nullable="true" />
+          <Property Type="Int32" Name="MenuId" Nullable="false" />
+          <Property Type="DateTime" Name="WeekStartDate" Nullable="true" Precision="23" />
+          <Property Type="DateTime" Name="WeekEndDate" Nullable="true" Precision="23" />
+          <Property Type="Int32" Name="WeekNumber" Nullable="true" />
+          <Property Type="String" Name="WeekDay" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="Reports1_Result">
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="AllReports_Result">
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="AllTimeReport_Result">
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="TodayReport_Result">
+          <Property Type="DateTime" Name="Date" Nullable="true" />
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="YesterdayReport_Result">
+          <Property Type="DateTime" Name="Date" Nullable="true" />
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <EntityType Name="Report">
+          <Key>
+            <PropertyRef Name="ReportId" />
+          </Key>
+          <Property Name="ReportId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="SearchedUserId" Type="Int32" />
+          <Property Name="SearchingUserId" Type="Int32" />
+          <Property Name="SearchedDateTime" Type="DateTime" Precision="3" />
+        </EntityType>
+        <ComplexType Name="AllReports1_Result">
+          <Property Type="DateTime" Name="Date" Nullable="true" />
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="Reports2_Result">
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="TodayReport1_Result">
+          <Property Type="DateTime" Name="Date" Nullable="true" />
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="YesterdayReport1_Result">
+          <Property Type="DateTime" Name="Date" Nullable="true" />
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="AllTimeReport11_Result">
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="AllTimeReport_Result1">
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="TodayReport_Result1">
+          <Property Type="DateTime" Name="Date" Nullable="true" />
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <ComplexType Name="YesterdayReport_Result1">
+          <Property Type="DateTime" Name="Date" Nullable="true" />
+          <Property Type="String" Name="UserName" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="Count" Nullable="true" />
+        </ComplexType>
+        <EntityType Name="OTPVerification">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="MobileNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="OTP" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="UpdatedDate" Type="DateTime" Precision="3" />
+          <Property Name="APIResponse" Type="String" MaxLength="1000" FixedLength="false" Unicode="false" />
+          <Property Name="SMSType" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="IsOTPVerified" Type="Boolean" />
+          <Property Name="StringColumn1" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="SMSMessage" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="Setting">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Name" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Value" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="IsActive" Type="Boolean" />
+        </EntityType>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="ksm_amanModelStoreContainer" CdmEntityContainer="KSMEntities">
+          <EntitySetMapping Name="BestForums">
+            <EntityTypeMapping TypeName="ksm_amanModel.BestForum">
+              <MappingFragment StoreEntitySet="BestForum">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="Subject" ColumnName="Subject" />
+                <ScalarProperty Name="LastPostId" ColumnName="LastPostId" />
+                <ScalarProperty Name="LastPostUserId" ColumnName="LastPostUserId" />
+                <ScalarProperty Name="CreatedOnUtc" ColumnName="CreatedOnUtc" />
+                <ScalarProperty Name="UpdatedOnUtc" ColumnName="UpdatedOnUtc" />
+                <ScalarProperty Name="LatestComment" ColumnName="LatestComment" />
+                <ScalarProperty Name="GameId" ColumnName="GameId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Fora">
+            <EntityTypeMapping TypeName="ksm_amanModel.Forum">
+              <MappingFragment StoreEntitySet="Forum">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="Subject" ColumnName="Subject" />
+                <ScalarProperty Name="LastPostId" ColumnName="LastPostId" />
+                <ScalarProperty Name="LastPostUserId" ColumnName="LastPostUserId" />
+                <ScalarProperty Name="CreatedOnUtc" ColumnName="CreatedOnUtc" />
+                <ScalarProperty Name="UpdatedOnUtc" ColumnName="UpdatedOnUtc" />
+                <ScalarProperty Name="LatestComment" ColumnName="LatestComment" />
+                <ScalarProperty Name="GameId" ColumnName="GameId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ForumPosts">
+            <EntityTypeMapping TypeName="ksm_amanModel.ForumPost">
+              <MappingFragment StoreEntitySet="ForumPost">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="ForumId" ColumnName="ForumId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="Text" ColumnName="Text" />
+                <ScalarProperty Name="CreatedOnUtc" ColumnName="CreatedOnUtc" />
+                <ScalarProperty Name="UpdatedOnUtc" ColumnName="UpdatedOnUtc" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ForumTwoes">
+            <EntityTypeMapping TypeName="ksm_amanModel.ForumTwo">
+              <MappingFragment StoreEntitySet="ForumTwo">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="Subject" ColumnName="Subject" />
+                <ScalarProperty Name="LastPostId" ColumnName="LastPostId" />
+                <ScalarProperty Name="LastPostUserId" ColumnName="LastPostUserId" />
+                <ScalarProperty Name="CreatedOnUtc" ColumnName="CreatedOnUtc" />
+                <ScalarProperty Name="UpdatedOnUtc" ColumnName="UpdatedOnUtc" />
+                <ScalarProperty Name="LatestComment" ColumnName="LatestComment" />
+                <ScalarProperty Name="GameId" ColumnName="GameId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ForumTwoPosts">
+            <EntityTypeMapping TypeName="ksm_amanModel.ForumTwoPost">
+              <MappingFragment StoreEntitySet="ForumTwoPost">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="ForumId" ColumnName="ForumId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="Text" ColumnName="Text" />
+                <ScalarProperty Name="CreatedOnUtc" ColumnName="CreatedOnUtc" />
+                <ScalarProperty Name="UpdatedOnUtc" ColumnName="UpdatedOnUtc" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="FreeGameMenus">
+            <EntityTypeMapping TypeName="ksm_amanModel.FreeGameMenu">
+              <MappingFragment StoreEntitySet="FreeGameMenu">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="Open" ColumnName="Open" />
+                <ScalarProperty Name="Jodi" ColumnName="Jodi" />
+                <ScalarProperty Name="Panna" ColumnName="Panna" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="MenuId" ColumnName="MenuId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="GameCharts">
+            <EntityTypeMapping TypeName="ksm_amanModel.GameChart">
+              <MappingFragment StoreEntitySet="GameChart">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="GameId" ColumnName="GameId" />
+                <ScalarProperty Name="OpenPatty" ColumnName="OpenPatty" />
+                <ScalarProperty Name="Jodi" ColumnName="Jodi" />
+                <ScalarProperty Name="ClosePatty" ColumnName="ClosePatty" />
+                <ScalarProperty Name="ChartDate" ColumnName="ChartDate" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="WeekStartDate" ColumnName="WeekStartDate" />
+                <ScalarProperty Name="WeekEndDate" ColumnName="WeekEndDate" />
+                <ScalarProperty Name="WeekNumber" ColumnName="WeekNumber" />
+                <ScalarProperty Name="WeekDay" ColumnName="WeekDay" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MenuResultDetails">
+            <EntityTypeMapping TypeName="ksm_amanModel.MenuResultDetail">
+              <MappingFragment StoreEntitySet="MenuResultDetail">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="OpenOne" ColumnName="OpenOne" />
+                <ScalarProperty Name="OpenTwo" ColumnName="OpenTwo" />
+                <ScalarProperty Name="CloseOne" ColumnName="CloseOne" />
+                <ScalarProperty Name="CloseTwo" ColumnName="CloseTwo" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="IsBlocked" ColumnName="IsBlocked" />
+                <ScalarProperty Name="MenuId" ColumnName="MenuId" />
+                <ScalarProperty Name="WeekStartDate" ColumnName="WeekStartDate" />
+                <ScalarProperty Name="WeekEndDate" ColumnName="WeekEndDate" />
+                <ScalarProperty Name="WeekNumber" ColumnName="WeekNumber" />
+                <ScalarProperty Name="WeekDay" ColumnName="WeekDay" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ResultMenus">
+            <EntityTypeMapping TypeName="ksm_amanModel.ResultMenu">
+              <MappingFragment StoreEntitySet="ResultMenu">
+                <ScalarProperty Name="ChartStartDate" ColumnName="ChartStartDate" />
+                <ScalarProperty Name="MarketDays" ColumnName="MarketDays" />
+                <ScalarProperty Name="MenuId" ColumnName="MenuId" />
+                <ScalarProperty Name="MenuName" ColumnName="MenuName" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="IsBlocked" ColumnName="IsBlocked" />
+                <ScalarProperty Name="OpenOne" ColumnName="OpenOne" />
+                <ScalarProperty Name="OpenTwo" ColumnName="OpenTwo" />
+                <ScalarProperty Name="ClosedOne" ColumnName="ClosedOne" />
+                <ScalarProperty Name="ClosedTwo" ColumnName="ClosedTwo" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="IsAdmin" ColumnName="IsAdmin" />
+                <ScalarProperty Name="OpenTime" ColumnName="OpenTime" />
+                <ScalarProperty Name="CloseTime" ColumnName="CloseTime" />
+                <ScalarProperty Name="PanelDisplayName" ColumnName="PanelDisplayName" />
+                <ScalarProperty Name="DisplayOrder" ColumnName="DisplayOrder" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ResultMenuOptions">
+            <EntityTypeMapping TypeName="ksm_amanModel.ResultMenuOption">
+              <MappingFragment StoreEntitySet="ResultMenuOption">
+                <ScalarProperty Name="MenuOptionId" ColumnName="MenuOptionId" />
+                <ScalarProperty Name="ResultMenuId" ColumnName="ResultMenuId" />
+                <ScalarProperty Name="Option" ColumnName="Option" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="UpdatedTime" ColumnName="UpdatedTime" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Users">
+            <EntityTypeMapping TypeName="ksm_amanModel.User">
+              <MappingFragment StoreEntitySet="User">
+                <ScalarProperty Name="IsClient" ColumnName="IsClient" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="UserName" ColumnName="UserName" />
+                <ScalarProperty Name="MobileNumber" ColumnName="MobileNumber" />
+                <ScalarProperty Name="EmailId" ColumnName="EmailId" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="IsBlocked" ColumnName="IsBlocked" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="Password" ColumnName="Password" />
+                <ScalarProperty Name="TotalPoints" ColumnName="TotalPoints" />
+                <ScalarProperty Name="IsApproved" ColumnName="IsApproved" />
+                <ScalarProperty Name="IsAdmin" ColumnName="IsAdmin" />
+                <ScalarProperty Name="DOB" ColumnName="DOB" />
+                <ScalarProperty Name="Gender" ColumnName="Gender" />
+                <ScalarProperty Name="TotalPosts" ColumnName="TotalPosts" />
+                <ScalarProperty Name="OTP" ColumnName="OTP" />
+                <ScalarProperty Name="ImagePath" ColumnName="ImagePath" />
+                <ScalarProperty Name="City" ColumnName="City" />
+                <ScalarProperty Name="IsUserExpert" ColumnName="IsUserExpert" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="UserPlayGames">
+            <EntityTypeMapping TypeName="ksm_amanModel.UserPlayGame">
+              <MappingFragment StoreEntitySet="UserPlayGame">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="MenuOptionId" ColumnName="MenuOptionId" />
+                <ScalarProperty Name="PointsToBid" ColumnName="PointsToBid" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="GameResult" ColumnName="GameResult" />
+                <ScalarProperty Name="BidValue" ColumnName="BidValue" />
+                <ScalarProperty Name="BidOption" ColumnName="BidOption" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="UserPointHistories">
+            <EntityTypeMapping TypeName="ksm_amanModel.UserPointHistory">
+              <MappingFragment StoreEntitySet="UserPointHistory">
+                <ScalarProperty Name="HistoryId" ColumnName="HistoryId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="Points" ColumnName="Points" />
+                <ScalarProperty Name="PointType" ColumnName="PointType" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="GameChartPanel" FunctionName="ksm_amanModel.Store.GameChartPanel">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="ksm_amanModel.GameChartPanel_Result">
+                <ScalarProperty Name="dt" ColumnName="dt" />
+                <ScalarProperty Name="chartdate" ColumnName="chartdate" />
+                <ScalarProperty Name="OpenPatty" ColumnName="OpenPatty" />
+                <ScalarProperty Name="Jodi" ColumnName="Jodi" />
+                <ScalarProperty Name="ClosePatty" ColumnName="ClosePatty" />
+                <ScalarProperty Name="WeekStartDate" ColumnName="WeekStartDate" />
+                <ScalarProperty Name="WeekEndDate" ColumnName="WeekEndDate" />
+                <ScalarProperty Name="WeekNumber" ColumnName="WeekNumber" />
+                <ScalarProperty Name="weekday" ColumnName="weekday" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="GameChartPanel1" FunctionName="ksm_amanModel.Store.GameChartPanel1">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="ksm_amanModel.GameChartPanel1_Result">
+                <ScalarProperty Name="dt" ColumnName="dt" />
+                <ScalarProperty Name="chartdate" ColumnName="chartdate" />
+                <ScalarProperty Name="OpenPatty" ColumnName="OpenPatty" />
+                <ScalarProperty Name="Jodi" ColumnName="Jodi" />
+                <ScalarProperty Name="ClosePatty" ColumnName="ClosePatty" />
+                <ScalarProperty Name="WeekStartDate" ColumnName="WeekStartDate" />
+                <ScalarProperty Name="WeekEndDate" ColumnName="WeekEndDate" />
+                <ScalarProperty Name="WeekNumber" ColumnName="WeekNumber" />
+                <ScalarProperty Name="weekday" ColumnName="weekday" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="RecordMenuPanel" FunctionName="ksm_amanModel.Store.RecordMenuPanel">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="ksm_amanModel.RecordMenuPanel_Result">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="OpenOne" ColumnName="OpenOne" />
+                <ScalarProperty Name="OpenTwo" ColumnName="OpenTwo" />
+                <ScalarProperty Name="CloseOne" ColumnName="CloseOne" />
+                <ScalarProperty Name="CloseTwo" ColumnName="CloseTwo" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="IsBlocked" ColumnName="IsBlocked" />
+                <ScalarProperty Name="MenuId" ColumnName="MenuId" />
+                <ScalarProperty Name="WeekStartDate" ColumnName="WeekStartDate" />
+                <ScalarProperty Name="WeekEndDate" ColumnName="WeekEndDate" />
+                <ScalarProperty Name="WeekNumber" ColumnName="WeekNumber" />
+                <ScalarProperty Name="WeekDay" ColumnName="WeekDay" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="UpdateGameResult" FunctionName="ksm_amanModel.Store.UpdateGameResult" />
+          <EntitySetMapping Name="Reports">
+            <EntityTypeMapping TypeName="ksm_amanModel.Report">
+              <MappingFragment StoreEntitySet="Report">
+                <ScalarProperty Name="SearchedDateTime" ColumnName="SearchedDateTime" />
+                <ScalarProperty Name="SearchingUserId" ColumnName="SearchingUserId" />
+                <ScalarProperty Name="SearchedUserId" ColumnName="SearchedUserId" />
+                <ScalarProperty Name="ReportId" ColumnName="ReportId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="AllTimeReport" FunctionName="ksm_amanModel.Store.AllTimeReport">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="ksm_amanModel.AllTimeReport_Result1">
+                <ScalarProperty Name="UserName" ColumnName="UserName" />
+                <ScalarProperty Name="Count" ColumnName="Count" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="TodayReport" FunctionName="ksm_amanModel.Store.TodayReport">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="ksm_amanModel.TodayReport_Result1">
+                <ScalarProperty Name="Date" ColumnName="Date" />
+                <ScalarProperty Name="UserName" ColumnName="UserName" />
+                <ScalarProperty Name="Count" ColumnName="Count" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="YesterdayReport" FunctionName="ksm_amanModel.Store.YesterdayReport">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="ksm_amanModel.YesterdayReport_Result1">
+                <ScalarProperty Name="Date" ColumnName="Date" />
+                <ScalarProperty Name="UserName" ColumnName="UserName" />
+                <ScalarProperty Name="Count" ColumnName="Count" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <EntitySetMapping Name="OTPVerifications">
+            <EntityTypeMapping TypeName="ksm_amanModel.OTPVerification">
+              <MappingFragment StoreEntitySet="OTPVerification">
+                <ScalarProperty Name="SMSMessage" ColumnName="SMSMessage" />
+                <ScalarProperty Name="StringColumn1" ColumnName="StringColumn1" />
+                <ScalarProperty Name="IsOTPVerified" ColumnName="IsOTPVerified" />
+                <ScalarProperty Name="SMSType" ColumnName="SMSType" />
+                <ScalarProperty Name="APIResponse" ColumnName="APIResponse" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="OTP" ColumnName="OTP" />
+                <ScalarProperty Name="MobileNumber" ColumnName="MobileNumber" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Settings">
+            <EntityTypeMapping TypeName="ksm_amanModel.Setting">
+              <MappingFragment StoreEntitySet="Setting">
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="Value" ColumnName="Value" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

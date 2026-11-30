@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="0be1dd6ef0844098afca1550f6f057d1" Name="Diagram1">
+        <EntityTypeShape EntityType="ksm_amanModel.BestForum" Width="1.5" PointX="3" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.Forum" Width="1.5" PointX="3" PointY="7.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.ForumPost" Width="1.5" PointX="5.25" PointY="9.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.ForumTwo" Width="1.5" PointX="3" PointY="11.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.ForumTwoPost" Width="1.5" PointX="5.25" PointY="12.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.FreeGameMenu" Width="1.5" PointX="5.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.GameChart" Width="1.5" PointX="3.75" PointY="28.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.MenuResultDetail" Width="1.5" PointX="3.75" PointY="33" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.ResultMenu" Width="1.5" PointX="1.5" PointY="23.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.ResultMenuOption" Width="1.5" PointX="3.75" PointY="24.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.User" Width="1.5" PointX="0.75" PointY="7.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.UserPlayGame" Width="1.5" PointX="6" PointY="5" IsExpanded="true" />
+        <EntityTypeShape EntityType="ksm_amanModel.UserPointHistory" Width="1.5" PointX="3" PointY="19.25" IsExpanded="true" />
+        <AssociationConnector Association="ksm_amanModel.FK_BestForum_User_UserId" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_Forum_User_UserId" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_ForumPost_Forum_ForumId" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_ForumPost_User_UserId" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_ForumTwo_User_UserId" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_ForumTwoPost_ForumTwo_ForumId" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_ForumTwoPost_User_UserId" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK__GameChart__GameI__09746778" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_GameChart_ResultMenu" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK__MenuResul__MenuI__73852659" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_MenuResultDetail_ResultMenu" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_ResultMenuOption_ResultMenu_MenuId" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_UserPlayGame_ResultMenuOption_MenuOptionId" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_UserPlayGame_User_UserId" ManuallyRouted="false" />
+        <AssociationConnector Association="ksm_amanModel.FK_UserPointHistory_User_UserId" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="ksm_amanModel.Report" Width="1.5" PointX="0.75" PointY="0.75" />
+        <EntityTypeShape EntityType="ksm_amanModel.OTPVerification" Width="1.5" PointX="8.375" PointY="0.75" />
+        <EntityTypeShape EntityType="ksm_amanModel.Setting" Width="1.5" PointX="8.375" PointY="4.75" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

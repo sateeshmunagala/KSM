@@ -1,0 +1,61 @@
+﻿﻿
+@model IEnumerable<KSM.Presentation.Models.MenuResultDetailModel>
+
+
+<div class="container-fluid italic">
+    @foreach (var item in Model.Take(2))
+    {
+        <div class="days">
+            <h4>@item.MenuName</h4>
+            <span>@item.FinalPanna</span>
+            <br>
+            <button class="btn btn-primary refresh" onclick="window.location.reload()">Refresh</button>
+        </div>
+    }
+</div>
+
+<div class="container-fluid bg-grey mb-1 p-m-n f-w-700">
+    <p>SATTAMATKA341.MOBI</p>
+    <p>SATTA MATKA 341</p>
+    <p>SATTA MATKA GUESSING</p>
+    <p>SATTA MATKA RESULT SITE</p>
+    <p>!! PROFESSOR !!</p>
+    <p>!! ADMIN SIR !!</p>
+    <p>+91 6281769349</p>
+    <p>
+        ADD MARKET DIRECT CONTACT AVONLINE ADMIN
+        OFFER THIS MONTH- ADMIN+91 6281769349-ONLY ON WHATS APP-CONTACT AVONLINE ADMIN
+    </p>
+    <div style="color:#fff;font-size:18px;font-weight:bold;text-shadow:1px 1px #000;"> </div>
+    <center>
+        <div class="btn-refresh bg-1">
+            <a href="https://avonline.in/" rel="nofollow">Play Online Matka</a>
+        </div>
+    </center>
+    <center>
+        <div style="color:#fff;font-size:18px;font-weight:bold;text-shadow:1px 1px #000;">India's Biggest & Most Trusted</div>
+    </center>
+    <center style="background-color:black">
+        <div style="color:#fff;font-size:18px;font-weight:bold;text-shadow:1px 1px #000;">BOOKI  CUTTING CONTACT</div>
+        <div style="color:#fff;font-size:18px;font-weight:bold;text-shadow:1px 1px #000;">+919226900486</div>
+    </center>
+</div>
+<div class="container-fluid bg-darkgreen brd-tb-white">
+    <h2 class="text-center clr-white">!! MATKA RESULTS LIVE !!</h2>
+</div>
+
+<div class="container-fluid text-center bg-light-green">
+    @foreach (var item in Model.Skip(2).OrderBy(x => x.DisplayOrder))
+    {
+        @*<script> console.log('@item.MenuName' + '--' + '@item.DisplayOrder'); </script>*@
+        <div class="bdr-btm-white cl-br ptb-10" style="">
+            <h4 class="cl-br">@item.MenuName</h4>
+            <p>@item.FinalPanna</p>
+        </div>
+    }
+</div>
+<style>
+    .market-box{
+
+    }
+</style>

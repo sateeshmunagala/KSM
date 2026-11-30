@@ -1,0 +1,14 @@
+{ Id = 1636122, UserId = 3, Subject = <span style='display:block;line-height:25px;'> Originally Posted By: admin </span><span style='display:block;line-height:25px;'> Test </span>, CreatedOnUtc = 27/12/2024 12:11:52 AM, LatestComment = <div>Test</div>
+<div>Test</div>
+<div>Test</div>
+<div>&nbsp;</div>
+<div>&nbsp;</div>, GameId = 0, ForumType = 3 }
+{ Id = 1636143, UserId = 3, Subject = <span style='display:block;line-height:25px;'> Originally Posted By: admin </span><span style='display:block;line-height:25px;'> Test </span>, CreatedOnUtc = 27/12/2024 12:24:02 AM, LatestComment = <div>Test</div>
+<div>Test</div>
+<div>Test</div>
+<div>Test</div>
+<div>&nbsp;</div>
+<div>&nbsp;</div>
+<div>Test</div>
+<div>&nbsp;</div>
+<div>&nbsp;</div>, GameId = 0, ForumType = 3 }

@@ -1,0 +1,11 @@
+2026-06-01 22:54:04.5073|INFO|KSM.Presentation.Controllers.AutoLogin|Auth Cookie is null..
+2026-06-01 22:54:06.4428|INFO|KSM.Presentation.Controllers.AutoLogin|Settings List from cache is not found. Reading from database..
+2026-06-01 22:54:51.3875|INFO|KSM.Presentation.Controllers.AutoLogin|Auth Cookie is null..
+2026-06-01 22:55:15.3709|INFO|KSM.Presentation.Controllers.AutoLogin|HTTP_REFERER: http://localhost:62253/
+2026-06-01 22:55:15.3709|INFO|KSM.Presentation.Controllers.AutoLogin|Auth Cookie is null..
+2026-06-01 22:55:15.5140|INFO|KSM.Presentation.Controllers.AutoLogin|HTTP_REFERER: http://localhost:62253/
+2026-06-01 22:55:15.5140|INFO|KSM.Presentation.Controllers.AutoLogin|Auth Cookie is null..
+2026-06-01 22:55:16.6246|INFO|KSM.Presentation.Controllers.AutoLogin|HTTP_REFERER: http://localhost:62253/
+2026-06-01 22:55:16.6246|INFO|KSM.Presentation.Controllers.AutoLogin|Auth Cookie is null..
+2026-06-01 22:55:16.6767|INFO|KSM.Presentation.Controllers.AutoLogin|HTTP_REFERER: http://localhost:62253/
+2026-06-01 22:55:16.6767|INFO|KSM.Presentation.Controllers.AutoLogin|Auth Cookie is null..

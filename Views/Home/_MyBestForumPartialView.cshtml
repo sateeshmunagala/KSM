@@ -1,0 +1,168 @@
+﻿
+@model List<KSM.Presentation.Models.ForumModel>
+
+
+@foreach (var item in Model.OrderByDescending(o => o.CreatedDate))
+{
+    <br>
+    <table id="listitem_@item.ForumId" border="3" style=" width:100%; table-layout:fixed;background-color:rgb(255, 165, 0); margin:0 0 0 0;">
+        <tbody>
+            <tr>
+                <td class="t_date" style="width:52%; background-color:#009900;padding: 8px;">@item.CreatedDate.ToString("dd-MM-yyyy hh:mm tt") </td>
+                <td class="t_img" style="width:48%;  background-color:#fff;text-align:center;padding: 8px;">
+                    @if (ViewBag.IsUserLoggedIn == true)
+                    {
+                        <a href="/Home/BestForum?userid=@item.UserId" style="color:#aa2a2a;font-weight:bold;text-align:center;font-size: 12pt;word-wrap: break-word;font-family: Tahoma;">
+                            @item.UserName
+                        </a>
+                    }
+                    else
+                    {
+                      
+                        <span style="color:#aa2a2a;font-weight:bold;text-align:center;font-size: 12pt;word-wrap: break-word;font-family: Tahoma;">
+                            @item.UserName
+                        </span>
+                    }
+                    @if (ViewBag.IsLoggedInUserAnAdmin)
+                    {
+                        <input style="" type="button" class="" value="Delete This Post" id="btnDeletePost" onclick="DeleteForumPost(@item.ForumId)" />
+                        <input style="" type="button" class="" value="Block User" id="btnBlockUser" onclick="BlockUser(@item.UserId)" />
+                    }
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="menu" style="background-color:#fff;">
+                    <b>
+                        <pre style="margin-top: 0PX">
+
+                        @if (string.IsNullOrEmpty(item.LatestComment))
+                        {
+                        <div style="margin-top:-30px;margin-bottom:-20px;">
+                                @Html.Raw(@item.Subject?.TrimStart().TrimEnd())
+                                @*@item.Subject*@
+                            </div>
+                        }
+                        else
+                        {
+                        <div class="quote" style="margin-left: 2px;margin-right: 2px;">
+                                @Html.Raw(@item.Subject?.TrimStart().TrimEnd())
+                            </div>
+                        <div style="">
+                            @Html.Raw(@item.LatestComment?.TrimStart().TrimEnd())
+                        </div>
+                    }
+                    </pre>
+                    </b>
+                </td>
+            </tr>
+            <tr>
+                <td style="color:yellow;background-color: #00008b; padding:7px 0;">
+                    <b>
+                        <a style="color: #fff;font-size: 11pt;" href="/Home/Index">
+                            Google Chrome
+                        </a>
+                    </b>
+                </td>
+                <td style="background-color:#009900;">
+
+                    <div align="left">
+                        <b>
+                            <a style="color: #fff;font-size: 11pt;" href="/Home/Index">
+                                <color ="black">[ HOME ]</color>
+                            </a>
+                            @if (ViewBag.IsUserExpert)
+                            {
+                                <a id="btnForumPost" style="color: #fff;font-size: 11pt;" href="javascript:void(0);" onclick="ShowHideForumComment(@item.ForumId); return false;">
+                                    [ QUOTE ]
+                                </a>
+                            }
+                            else
+                            {
+                                <a id="btnForumPost" style="color: #fff;font-size: 11pt;" href="javascript:void(0);" onclick="ShowAlert(); return false;">
+                                    [ QUOTE ]
+                                </a>
+                            }
+                            <br>
+                        </b>
+                    </div>
+
+                </td>
+
+            </tr>
+            <tr align="left" id="forumComment_@(item.ForumId)" hidden style="background-color:#d1caa0;margin-top:5px;margin-left:10px;">
+                <td colspan="2">
+                    <textarea id="txtForumComment@(item.ForumId)" name="txtForumComment@(item.ForumId)" rows="2" cols="50" style="width:100%;height:30px;padding-bottom:0px;"></textarea>
+                    <script>
+                            tinymce.init({
+                                selector: '#txtForumComment@(item.ForumId)',
+                                license_key: 'gpl',
+                                height: 200,
+                                setup: function (editor) {
+                                    editor.on('change', function (e) {
+                                        if (1==1) {
+                                            console.log('chagne event key pressed');
+                                            var content = editor.getContent();
+
+                                            console.log('content replaced');
+                                            console.log(content);
+
+                                            if (content.search(":congrats:") != -1 || content.search(":gunfire:") != -1
+                                                || content.search(":lol:") != -1 || content.search(":fire1:") != -1
+                                                || content.search(":dance:") != -1 || content.search(":fire2:") != -1
+                                                || content.search("<div>&nbsp;</div>") != -1
+                                            ) {
+                                                var res = content.replace(":congrats:", "<img src='../../emojis/congrats.gif'/>")
+                                                    .replace(":lol:", "<img src='../../emojis/lol.gif' />")
+                                                    .replace(":dance:", "<img src='../../emojis/dance.gif' />")
+                                                    .replace(":gunfire:", "<img src='../../emojis/gunfire.gif' />")
+                                                    .replace(":fire1:", "<img src='../../emojis/firecracker1.gif' />")
+                                                    .replace(":fire2:", "<img src='../../emojis/firecracker2.gif' />")
+                                                    .replace("<div>&nbsp;</div>", "<br>")
+                                                    ;
+
+                                                editor.setContent(res);
+                                                //place cursor at end after replacing
+                                                editor.selection.select(editor.getBody(), true);
+                                                editor.selection.collapse(false);
+                                            }
+                                        }
+
+                                    });
+                                },
+                                placeholder: "Enter text here...",
+                                force_br_newlines: true,
+                                //force_p_newlines: false,
+                                forced_root_block: 'div',
+                                menubar: true,
+                                plugins: [],
+                                toolbar: '',
+                                image_list: [
+                                    { title: 'Congratulations 1', value: 'https://www.funimada.com/assets/images/cards/big/congrats-1.gif' },
+                                    { title: 'Congratulations 2', value: 'https://i.pinimg.com/originals/e5/27/9f/e5279f5b58c4d921d8439c253bb15362.gif' }
+                                ],
+                                content_style: 'body { font-style: italic; font-weight:700; font-size:16px;}',
+                                image_description: false
+                            });
+                    </script>
+
+                    <input style="margin-top:10px;" type="button" class="" value="Post Quote" id="btnForumPost_@(item.ForumId)" onclick="PostForumComment(@item.UserId,@item.ForumId)" />
+                </td>
+            </tr>
+
+            <tr>
+                <td bgcolor="009900">
+                    <a style="color: #ffffff;" href="/Home/UserProfile?userid=@item.UserId">My Profile</a>
+                </td>
+                <td bgcolor="darkblue">
+                    <a style="float:left;padding-left: 2px;" href="#" onclick="document.body.scrollTop = document.documentElement.scrollTop = 0; return;">
+                        <font color="yellow">
+                            <b>GoTop</b>
+                        </font>
+                    </a>&nbsp;<a style="float:right;padding-right: 2px;" href="javascript:void(0);" onclick="gotobottum();">
+                        <font color="yellow"><b> Bottom</b></font>
+                    </a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+}
