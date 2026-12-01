@@ -21,12 +21,16 @@ namespace KSM.Presentation.Repository
         private readonly ILogger forumPostsLogger;
         private readonly IMemoryCache _cache;
 
-        string smsUserName = "***";
-        string smsPassword = "***";
+        private static (string Username, string Password) GetSmsCredentials()
+        {
+            var username = AppConfig.Setting("SMSUsername");
+            var password = AppConfig.Setting("SMSPassword");
 
-        //sms api request strings
-        //string OTPSMSUrl = "http://tra.bulksmshyderabad.co.in/websms/sendsms.aspx?userid=***&password=***&sender=SMSHYD&mobileno={#mobilenumber#}&msg=Your OTP for Change of Name is {#otp#}. The OTP is valid for the next 3 Days.SMSHYD&peid=1201159107652078564&%20&tpid=1507164145344065941";
-        string OTPSMSUrl = "http://tra.bulksmshyderabad.co.in/websms/sendsms.aspx?userid=***&password=***&sender=SMSPPL&mobileno={#mobilenumber#}&msg=Your OTP for registration is {#otp#}. Valid for {#expirytime#} hours.INTECH&peid=1701158036727349102&%20&tpid=1407168007314988777";
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+                throw new InvalidOperationException("SMS gateway credentials are not configured.");
+
+            return (username, password);
+        }
 
         public UserRepository(ILogger<UserRepository> logger = null, ILoggerFactory loggerFactory = null, IMemoryCache cache = null)
         {
@@ -2064,12 +2068,24 @@ namespace KSM.Presentation.Repository
                 // Add an Accept header for JSON format.
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-                var requestUri = OTPSMSUrl.Replace("{#mobilenumber#}", mobileNumber).Replace("{#otp#}", otp.ToString()).Replace("{#expirytime#}", "1");
+                var credentials = GetSmsCredentials();
+                var gatewayUrl = AppConfig.Setting("OTPSMSUrl");
+                if (!Uri.TryCreate(gatewayUrl, UriKind.Absolute, out var gatewayUri))
+                    throw new InvalidOperationException("SMS gateway URL is not configured correctly.");
 
-#if DEBUG
-                //return true;
-                //requestUri = "http://tra.bulksmshyderabad.co.in/websms/sendsms.aspx?userid=***&password=***&sender=INTSMS&mobileno=7330846566&msg=Your OTP for registration is 12345. Valid for 1 hours.INTECH&peid=1701158036727349102&%20&tpid=1407168007314988777";
-#endif
+                var message = $"Your OTP for registration is {otp}. Valid for 1 hours.INTECH";
+                var query = string.Join("&", new[]
+                {
+                    "userid=" + Uri.EscapeDataString(credentials.Username),
+                    "password=" + Uri.EscapeDataString(credentials.Password),
+                    "sender=SMSPPL",
+                    "mobileno=" + Uri.EscapeDataString(mobileNumber),
+                    "msg=" + Uri.EscapeDataString(message),
+                    "peid=1701158036727349102",
+                    "tpid=1407168007314988777"
+                });
+                gatewayUri = new UriBuilder(gatewayUri) { Query = query }.Uri;
+                var requestUri = gatewayUri.ToString();
 
                 //var content = BuildSMSOTPString(mobileNumber);
                 //var request = client.PostAsync(baseAddress, content);
@@ -2108,7 +2124,7 @@ namespace KSM.Presentation.Repository
                         MobileNumber = mobileNumber.Trim(),
                         APIResponse = apiResponse,
                         OTP = otp.ToString(),
-                        SMSMessage = requestUri,
+                        SMSMessage = "OTP SMS request submitted",
                         CreatedDate = DateTime.Now
                     };
 
@@ -2134,18 +2150,16 @@ namespace KSM.Presentation.Repository
 
         public HttpContent BuildSMSOTPString(string mobileNumber)
         {
-
-            //http://tra.bulksmshyderabad.co.in/websms/sendsms.aspx?userid=***&password=***&sender=SMSHYD
-            //&mobileno=7330846566&msg=Your OTP for Change of Name is 4734. The OTP is valid for the next 3 Days.SMSHYD&peid=1201159107652078564&%20&tpid=1507164145344065941
+            var credentials = GetSmsCredentials();
 
             var pairs = new List<KeyValuePair<string, string>>
             {
-                new KeyValuePair<string, string>("userid", "***"),
-                new KeyValuePair<string, string>("password", "***"),
+                new KeyValuePair<string, string>("userid", credentials.Username),
+                new KeyValuePair<string, string>("password", credentials.Password),
                 new KeyValuePair<string, string>("sender", "SMSHYD"),
                 new KeyValuePair<string, string>("mobileno", mobileNumber),
-                new KeyValuePair<string, string>("msg", "Your OTP for Change of Name is 4734. The OTP is valid for the next 3 Days.SMSHYD"),
-                new KeyValuePair<string, string>("peid", "1201159107652078564&%20"),
+                new KeyValuePair<string, string>("msg", "Your OTP for Change of Name"),
+                new KeyValuePair<string, string>("peid", "1201159107652078564"),
                 new KeyValuePair<string, string>("tpid", "1507164145344065941"),
                 //new KeyValuePair<string, string>("mobileno", mobileNumber),
 
