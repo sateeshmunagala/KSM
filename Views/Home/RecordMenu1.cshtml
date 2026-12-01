@@ -63,7 +63,7 @@
                 <br>
 
                 @{
-                    Html.RenderAction("MarketChartPartial", "Home", new { id = ViewBag.MenuId, ispanel = false });
+                    Write(await Component.InvokeAsync("StaticChart", new { folder = "StaticMarkets", id = (int)ViewBag.MenuId, isPanel = false }));
                 }
 
                 <table style="width: 44%; text-align: center; " width="auto" cellspacing="0" cellpadding="4" border="1" bgcolor="white">

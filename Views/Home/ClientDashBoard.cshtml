@@ -329,7 +329,7 @@
             CloseOne: $("#txtCloseOne").val(),
             CloseTwo: $("#txtCloseTwo").val(),
             MenuId: $("#MenuId").val(),
-            Id: $("#MenuResultDetailId").val(),
+            Id: $("#MenuResultDetailId").val() || 0,
             PostGameResultInForums: false,
             operation: operation
         };
@@ -468,7 +468,7 @@
             url: '@Url.Action("DeleteChatHistory","Home")',
             type: 'POST',
             dataType: "json",
-            data: JSON.stringify({ Id: Id }),
+            data: JSON.stringify({ model: { Id: Id } }),
             cache: false,
             contentType: "application/json; charset=utf-8",
             success: function (response) {

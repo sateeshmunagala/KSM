@@ -1,48 +1,50 @@
 ﻿using KSM.Presentation.Models;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using KSM.Presentation.Repository;
 using System.IO;
-using NLog;
-using System.Configuration;
 using RestSharp;
-using System.Web.Security;
-using static System.Net.Mime.MediaTypeNames;
 using HtmlAgilityPack;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using System.Text;
-using System.Web.UI;
-using System.IO.Compression;
-using DevTrends.MvcDonutCaching;
-using System.Runtime;
-using WebGrease.Css.Ast;
+using System.Threading.Tasks;
 
 namespace KSM.Presentation.Controllers
 {
     //[SecureValidation]
-    [AutoLogin]
-    public class HomeController : Controller
+    [GlobalViewData]
+    public class HomeController : LegacyControllerBase
     {
-        private static readonly Logger Logger = NLog.LogManager.GetCurrentClassLogger();
-        private static readonly Logger forumPostsLogger = NLog.LogManager.GetLogger("ForumPostsLogger");
+        private readonly ILogger<HomeController> Logger;
 
         private readonly UserRepository _userService;
+        private readonly IMemoryCache _cache;
         private int recordsPerPage = 20;
-        private string cookieNameToSet = "SattaMatkav2";
 
 
-        public HomeController()
+        public HomeController(ILogger<HomeController> logger, ILoggerFactory loggerFactory, IMemoryCache cache)
         {
-            _userService = new UserRepository();
+            Logger = logger;
+            _cache = cache;
+            _userService = new UserRepository(loggerFactory.CreateLogger<UserRepository>(), loggerFactory, cache);
         }
 
 #if (!DEBUG)
         //cache the home page for every 3 hours unless there is a result update
-        [DonutOutputCache(Duration = 3600, Location = OutputCacheLocation.Server)]
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
 #endif
         public ActionResult Index()
         {
@@ -65,7 +67,7 @@ namespace KSM.Presentation.Controllers
             return View();
         }
 
-        [DonutOutputCache(Duration = 1800, Location = OutputCacheLocation.Server)]
+        [ResponseCache(Duration = 1800, Location = ResponseCacheLocation.Any)]
         public ActionResult HomePageResult()
         {
             //https://www.devtrends.co.uk/blog/donut-output-caching-in-asp.net-mvc-3
@@ -82,11 +84,11 @@ namespace KSM.Presentation.Controllers
 
         //This method is for Guessing Forum
         //cache the Guessing Forum page for every 5 minutes unless there is a result/post create/update
-        [OutputCache(Duration = 5, Location = OutputCacheLocation.Server)]
-        public ActionResult Forum(FormCollection form, int pageNo = 0, int userid = 0, string searchString = "", int myUserId = 0, bool showoriginal = false, int selectedMarketId = 0, int id = 0)
+        [ResponseCache(Duration = 5, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "*" })]
+        public ActionResult Forum(IFormCollection form,  int pageNo = 0, int userid = 0, string searchString = "", int myUserId = 0, bool showoriginal = false, int selectedMarketId = 0, int id = 0)
         {
             //var recordsPerPage = 25;
-            var loggedInUser = Session["User"] as UserModel;
+            var loggedInUser = HttpContext.Session.GetUser();
 
             //Logger.Info("showoriginal:" + showoriginal);
 
@@ -171,7 +173,7 @@ namespace KSM.Presentation.Controllers
         {
             //var recordsPerPage = 25;
 
-            var loggedInUser = Session["User"] as UserModel;
+            var loggedInUser = HttpContext.Session.GetUser();
 
             if (loggedInUser != null)
             {
@@ -242,11 +244,11 @@ namespace KSM.Presentation.Controllers
 
         //This method is for Chatting Forum
         //cache the Chatting Forum page for every 5 minutes unless there is a result update
-        [OutputCache(Duration = 5, Location = OutputCacheLocation.Server)]
+        [ResponseCache(Duration = 5, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "*" })]
         public ActionResult ForumChatting(int pageNo = 0, int userid = 0, string searchString = "", int myUserId = 0, bool showoriginal = false, int id = 0)
         {
             //var recordsPerPage = 25;
-            var loggedInUser = Session["User"] as UserModel;
+            var loggedInUser = HttpContext.Session.GetUser();
 
             //Logger.Info("showoriginal:" + showoriginal);
 
@@ -301,7 +303,7 @@ namespace KSM.Presentation.Controllers
         }
 
         //cache the Login page for ever
-        [OutputCache(Duration = int.MaxValue, Location = OutputCacheLocation.Server)]
+        [ResponseCache(Duration = int.MaxValue, Location = ResponseCacheLocation.Any)]
         [OverrideActionFiltersAttribute]
         public ActionResult Login()
         {
@@ -310,16 +312,15 @@ namespace KSM.Presentation.Controllers
         }
 
         [OverrideActionFiltersAttribute]
-        public ActionResult LogOut()
+        public async Task<ActionResult> LogOut()
         {
-            Session["User"] = null;
-            FormsAuthentication.SignOut();
+            await SignOutUserAsync();
             return RedirectToActionPermanent("Index", "Home");
         }
 
         [HttpPost]
         [OverrideActionFiltersAttribute]
-        public ActionResult Login(UserModel user, string returnUrl)
+        public async Task<ActionResult> Login(UserModel user, string returnUrl)
         {
 
             if (user != null)
@@ -328,12 +329,9 @@ namespace KSM.Presentation.Controllers
 
                 if (loggedInUser != null)
                 {
-                    Session["User"] = loggedInUser;
-
                     Logger.Info("User Logged in with username: " + loggedInUser.UserName);
 
-                    //set auth cookie
-                    SetUserAuthorizationCookie(loggedInUser);
+                    await SignInUserAsync(loggedInUser);
 
                     if (loggedInUser.UserName.ToLower().Contains("sateesh"))
                     {
@@ -365,7 +363,7 @@ namespace KSM.Presentation.Controllers
         }
 
         //cache the Register page for  3 hours
-        [OutputCache(Duration = 0, Location = OutputCacheLocation.Server)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [OverrideActionFiltersAttribute]
         public ActionResult Register()
         {
@@ -406,19 +404,10 @@ namespace KSM.Presentation.Controllers
 
                 //new change - disable auto approve
                 user.IsApproved = false;
-                var registeredUser = _userService.CreateUser(user);
+                _userService.CreateUser(user);
 
-                //enhancement -- Auto Login user by setting auth cookie
-                //disable auto login as per Aman on 25th SEP-2024
-                // SetUserAuthorizationCookie(user);
-
-                if (registeredUser != null)
-                    Session["User"] = registeredUser;
-
-                ViewBag.Message = "User Registered Successfully.";
-
-                // re direct to guessing forum for approved users
-                return RedirectToActionPermanent("Forum", "Home");
+                ViewBag.Message = "User registered successfully. Please log in.";
+                return View("Login", new UserModel());
                 //return RedirectToActionPermanent("Index", "Home");
             }
             catch (Exception ex)
@@ -431,7 +420,7 @@ namespace KSM.Presentation.Controllers
         }
 
         //cache the Login page for ever
-        [OutputCache(Duration = 0, Location = OutputCacheLocation.Server)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [OverrideActionFiltersAttribute]
         public ActionResult ForgotPassword()
         {
@@ -439,11 +428,12 @@ namespace KSM.Presentation.Controllers
         }
 
         //[Route("satta-matka-admin")]
+        [Authorize(Roles = "Admin")]
         public ActionResult SattaMatkaDashBoard()
         {
             Logger.Info("SattaMatkaDashBoard method called..");
 
-            var loggedInUser = Session["User"] as UserModel;
+            var loggedInUser = HttpContext.Session.GetUser();
             List<UserModel> userList = null;
 
             List<ResultMenucls> resultMenulist = null;
@@ -497,9 +487,10 @@ namespace KSM.Presentation.Controllers
             return View("AdminDashBoard", userList);
         }
 
+        [Authorize(Roles = "Client")]
         public ActionResult ClientDashBoard()
         {
-            var loggedInUser = Session["User"] as UserModel;
+            var loggedInUser = HttpContext.Session.GetUser();
             List<UserModel> userList = null;
 
             List<ResultMenucls> resultMenulist = null;
@@ -547,6 +538,7 @@ namespace KSM.Presentation.Controllers
             return View(userList);
         }
 
+        [Authorize(Roles = "Admin")]
         public JsonResult GetAllUsers()
         {
             List<UserModel> userList = null;
@@ -555,7 +547,6 @@ namespace KSM.Presentation.Controllers
                 userList = _userService.GetAllUsers();
 
                 var jsonResult = Json(userList, JsonRequestBehavior.AllowGet);
-                jsonResult.MaxJsonLength = int.MaxValue;
                 return jsonResult;
                 //return Json(userList, JsonRequestBehavior.AllowGet);
                 //return Json(userList, "application/json", Encoding.UTF8, JsonRequestBehavior.AllowGet);
@@ -568,22 +559,13 @@ namespace KSM.Presentation.Controllers
             return Json("Some Thing went Wrong", JsonRequestBehavior.AllowGet);
         }
 
-        protected override JsonResult Json(object data, string contentType, System.Text.Encoding contentEncoding, JsonRequestBehavior behavior)
-        {
-            return new JsonResult()
-            {
-                Data = data,
-                ContentType = contentType,
-                ContentEncoding = contentEncoding,
-                JsonRequestBehavior = behavior,
-                MaxJsonLength = Int32.MaxValue
-            };
-        }
-
         //[AcceptVerbs(HttpVerbs.Post)]
         [HttpPost]
-        public JsonResult SaveResultMenu(ResultMenuModel resultMenuModel)
+        [Authorize(Roles = "Admin")]
+        [ValidateJsonRequest]
+        public JsonResult SaveResultMenu([FromBody] ResultMenuRequest request)
         {
+            var resultMenuModel = request.ResultMenuModel;
             try
             {
                 var menuResultDeailId = _userService.SaveResultMenudetails(resultMenuModel);
@@ -630,8 +612,24 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public ActionResult SaveFreeGameMenu(FreeGameMenuModel menuModel)
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateJsonRequest]
+        public ActionResult SaveFreeGameMenu([FromBody] FreeGameRequest request)
         {
+            if (!DateTime.TryParse(request.MenuModel.FreeGameMenuDate, CultureInfo.GetCultureInfo("en-AU"),
+                DateTimeStyles.None, out var date))
+                return BadRequest(new { message = "Invalid free-game date." });
+
+            var menuModel = new FreeGameMenuModel
+            {
+                Id = request.MenuModel.Id,
+                Open = request.MenuModel.Open,
+                Jodi = request.MenuModel.Jodi,
+                Panna = request.MenuModel.Panna,
+                MenuId = request.MenuModel.MenuId,
+                FreeGameMenuDate = date
+            };
             try
             {
                 _userService.SaveFreeGameMenu(menuModel);
@@ -644,9 +642,12 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public JsonResult PostForumTopic(ForumModel forumModel)
+        [HttpPost]
+        [ValidateJsonRequest]
+        public JsonResult PostForumTopic([FromBody] ForumRequest request)
         {
-            var user = Session["User"] as UserModel;
+            var forumModel = request.ForumModel.ToModel();
+            var user = HttpContext.Session.GetUser();
 
             if (user != null)
             {
@@ -675,9 +676,12 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public JsonResult PostForumTwoTopic(ForumModel forumModel)
+        [HttpPost]
+        [ValidateJsonRequest]
+        public JsonResult PostForumTwoTopic([FromBody] ForumRequest request)
         {
-            var user = Session["User"] as UserModel;
+            var forumModel = request.ForumModel.ToModel();
+            var user = HttpContext.Session.GetUser();
 
             if (user != null)
             {
@@ -699,9 +703,12 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public JsonResult PostForumTwoComment(ForumModel forumModel)
+        [HttpPost]
+        [ValidateJsonRequest]
+        public JsonResult PostForumTwoComment([FromBody] ForumRequest request)
         {
-            var user = Session["User"] as UserModel;
+            var forumModel = request.ForumModel.ToModel();
+            var user = HttpContext.Session.GetUser();
 
             if (user != null)
             {
@@ -733,9 +740,12 @@ namespace KSM.Presentation.Controllers
         }
 
         //[Authorize]
-        public JsonResult PostForumComment(ForumModel forumModel)
+        [HttpPost]
+        [ValidateJsonRequest]
+        public JsonResult PostForumComment([FromBody] ForumRequest request)
         {
-            var user = Session["User"] as UserModel;
+            var forumModel = request.ForumModel.ToModel();
+            var user = HttpContext.Session.GetUser();
 
             if (user != null)
             {
@@ -793,9 +803,12 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public JsonResult LikeForumPost(ForumModel forumModel)
+        [HttpPost]
+        [ValidateJsonRequest]
+        public JsonResult LikeForumPost([FromBody] ForumRequest request)
         {
-            var user = Session["User"] as UserModel;
+            var forumModel = request.ForumModel.ToModel();
+            var user = HttpContext.Session.GetUser();
 
             if (user != null)
             {
@@ -818,8 +831,11 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public JsonResult DeleteForumPost(ForumModel forumModel)
+        [HttpPost]
+        [ValidateJsonRequest]
+        public JsonResult DeleteForumPost([FromBody] ForumRequest request)
         {
+            var forumModel = request.ForumModel.ToModel();
             try
             {
                 _userService.DeleteForumPost(forumModel);
@@ -853,9 +869,12 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public JsonResult PostBestForumComment(ForumModel forumModel)
+        [HttpPost]
+        [ValidateJsonRequest]
+        public JsonResult PostBestForumComment([FromBody] ForumRequest request)
         {
-            var user = Session["User"] as UserModel;
+            var forumModel = request.ForumModel.ToModel();
+            var user = HttpContext.Session.GetUser();
 
             if (user != null)
             {
@@ -929,23 +948,22 @@ namespace KSM.Presentation.Controllers
             return View(menuModel);
         }
 
-        [AcceptVerbs(HttpVerbs.Post)]
         [HttpPost]
         public void Update(IEnumerable<UserModel> models)
         {
 
         }
 
-        public string BlockUser(int id = 0)
+        [Authorize(Roles = "Admin")]
+        public async Task<string> BlockUser(int id = 0)
         {
             if (_userService.BlockUser(id))
             {
-                // get user and clear user session
-                var user = _userService.GetUserNameByUserid(id);
+                var user = HttpContext.Session.GetUser();
+                if (user != null && user.UserId == id)
+                    await SignOutUserAsync();
 
-                Session[user] = null;
-
-                Logger.Info("user has been blocked and user session has been set to null.");
+                Logger.Info("User block status updated for user id: " + id);
 
                 return "User has been blocked successfully.";
 
@@ -954,6 +972,7 @@ namespace KSM.Presentation.Controllers
             return "Unable to block user.Please try again or contact administrator";
         }
 
+        [Authorize(Roles = "Admin")]
         public string UnBlockUser(int id = 0)
         {
             if (_userService.UnBlockUser(id))
@@ -962,6 +981,7 @@ namespace KSM.Presentation.Controllers
             return "Unable to un block user.Please try again or contact administrator";
         }
 
+        [Authorize(Roles = "Admin")]
         public string ApproveUser(int id = 0)
         {
             if (_userService.ApproveUser(id))
@@ -970,6 +990,7 @@ namespace KSM.Presentation.Controllers
             return "Unable to Approve user.Please try again or contact administrator.";
         }
 
+        [Authorize(Roles = "Admin")]
         public string DeleteUser(int id = 0)
         {
             if (_userService.DeleteUser(id))
@@ -978,6 +999,7 @@ namespace KSM.Presentation.Controllers
             return "Unable to Delete user. Please try again or contact administrator.";
         }
 
+        [Authorize(Roles = "Admin")]
         public string ApproveClient(int id = 0)
         {
             if (_userService.ApproveUser(id, true))
@@ -986,6 +1008,7 @@ namespace KSM.Presentation.Controllers
             return "Unable to Approve user.Please try again or contact administrator.";
         }
 
+        [Authorize(Roles = "Admin")]
         public string PromoteUserToExpertForum(int id = 0)
         {
             if (_userService.PromoteUserToExpertForum(id))
@@ -995,19 +1018,12 @@ namespace KSM.Presentation.Controllers
         }
 
         [HttpPost]
-        public PartialViewResult GetBestForumData()
+        [ValidateJsonRequest]
+        public PartialViewResult GetBestForumData([FromBody] BestForumSearchRequest request)
         {
-            // Read the request body
-            string requestBody;
-            using (var reader = new StreamReader(Request.InputStream))
-            {
-                requestBody = reader.ReadToEnd();
-            }
+            var requestData = request;
 
-            // Deserialize the JSON string into your C# model
-            SearchDataModel requestData = JsonConvert.DeserializeObject<SearchDataModel>(requestBody);
-
-            var loggedInUser = Session["User"] as UserModel;
+            var loggedInUser = HttpContext.Session.GetUser();
 
             if (loggedInUser != null)
             {
@@ -1022,7 +1038,8 @@ namespace KSM.Presentation.Controllers
             //    userid = myUserId;
             //}
 
-            var forumPosts = _userService.GetAllBestForumPosts(requestData.PageNo, requestData.SearchString, requestData.UserId, requestData.ShowOriginal);
+            var searchString = requestData.SearchString ?? "";
+            var forumPosts = _userService.GetAllBestForumPosts(requestData.PageNo, searchString, requestData.UserId, requestData.ShowOriginal);
             var totalCount = _userService.GetTotalBestForumPostsCount();
             int pageCount = (totalCount + recordsPerPage - 1) / recordsPerPage;
 
@@ -1038,7 +1055,7 @@ namespace KSM.Presentation.Controllers
             ViewBag.ShowOriginal = requestData.ShowOriginal;
 
             //Save report
-            var userId = _userService.GetUserIdByName(requestData.SearchString);
+            var userId = _userService.GetUserIdByName(searchString);
             _userService.SaveReport(loggedInUser != null ? loggedInUser.UserId : 0, userId);
 
             // Return JSON data
@@ -1049,7 +1066,7 @@ namespace KSM.Presentation.Controllers
         //[Route("~/Home/time-bazar")]
         //[Route("~/time-bazar")]
         //cache the home page for every 1 hr unless there is a result update
-        [OutputCache(Duration = 3600, VaryByParam = "id;isPanel", Location = OutputCacheLocation.Server)]
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "id", "isPanel" })]
 #endif
         public ActionResult RecordMenu(int id = 1, bool isPanel = false)
         {
@@ -1097,7 +1114,6 @@ namespace KSM.Presentation.Controllers
             //return View(menuList);
         }
 
-        [ChildActionOnly]
         public ActionResult RecordMenuPartial(int id = 1, bool isPanel = false)
         {
             try
@@ -1144,7 +1160,6 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        [ChildActionOnly]
         public ActionResult MarketChartPartial(int id = 0, bool isPanel = false)
         {
             try
@@ -1228,6 +1243,7 @@ namespace KSM.Presentation.Controllers
 
         }
 
+        [Authorize(Roles = "Admin")]
         public ActionResult EditUser(int userId = 0)
         {
             var imageUrl = _userService.GetUserByUserid(userId);
@@ -1261,6 +1277,7 @@ namespace KSM.Presentation.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = "Admin")]
         public ActionResult EditUserPassword(int userId = 0)
         {
 
@@ -1271,7 +1288,8 @@ namespace KSM.Presentation.Controllers
             return View(model);
         }
 
-        public ContentResult SaveUserImage(IEnumerable<HttpPostedFileBase> files, int userId = 0)
+        [Authorize(Roles = "Admin")]
+        public ContentResult SaveUserImage(IEnumerable<IFormFile> files, int userId = 0)
         {
             try
             {
@@ -1283,13 +1301,16 @@ namespace KSM.Presentation.Controllers
                         var fileName = Path.GetFileName(file.FileName);
                         var extension = Path.GetExtension(file.FileName);
                         fileName = $"UserImage_{userId}{extension}";
-                        var physicalPath = Path.Combine(Server.MapPath("~/UserImages"), fileName);
+                        var physicalPath = Path.Combine(AppConfig.MapPath("~/UserImages"), fileName);
                         var relativePath = $"/UserImages/{fileName}";
 
                         _userService.UpdateUser(userId, relativePath);
 
                         //Save the file to disk
-                        file.SaveAs(physicalPath);
+                        using (var stream = new FileStream(physicalPath, FileMode.Create))
+                        {
+                            file.CopyTo(stream);
+                        }
                     }
 
                     return Content("");
@@ -1303,8 +1324,12 @@ namespace KSM.Presentation.Controllers
             return Content("Some Error Occured.Contact Administrator.");
         }
 
-        public ActionResult DeleteUserImage(int userId = 0)
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateJsonRequest]
+        public ActionResult DeleteUserImage([FromBody] UserIdRequest request)
         {
+            var userId = request.UserId;
             try
             {
                 if (_userService.DeleteUserImage(userId))
@@ -1319,8 +1344,19 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public ActionResult DeleteChatHistory(DeleteModel model)
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateJsonRequest]
+        public ActionResult DeleteChatHistory([FromBody] DeleteChatHistoryRequest request)
         {
+            if (string.IsNullOrWhiteSpace(request.Model.SelectedDate))
+                return Json("Select the Date To Delete", JsonRequestBehavior.AllowGet);
+
+            if (!DateTime.TryParse(request.Model.SelectedDate, CultureInfo.GetCultureInfo("en-AU"),
+                DateTimeStyles.None, out var selectedDate))
+                return BadRequest(new { message = "Invalid date. Select the date to delete." });
+
+            var model = new DeleteModel { Id = request.Model.Id, SelectedDate = selectedDate };
             try
             {
                 Logger.Info("DeleteChatHistory method start");
@@ -1365,8 +1401,12 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public JsonResult SaveChartInfo(GameModel gameModel)
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateJsonRequest]
+        public JsonResult SaveChartInfo([FromBody] GameRequest request)
         {
+            var gameModel = request.GameModel;
             try
             {
                 Logger.Info(Newtonsoft.Json.JsonConvert.SerializeObject(gameModel));
@@ -1382,8 +1422,12 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public JsonResult SaveDynamicChartData(GameModel gameModel)
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateJsonRequest]
+        public JsonResult SaveDynamicChartData([FromBody] GameRequest request)
         {
+            var gameModel = request.GameModel;
             try
             {
                 _userService.SaveDynamicChartData(gameModel);
@@ -1396,12 +1440,16 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public JsonResult CreateNewMarket(GameModel gameModel)
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateJsonRequest]
+        public JsonResult CreateNewMarket([FromBody] GameRequest request)
         {
+            var gameModel = request.GameModel;
             try
             {
                 //validate if admin is creating the new market or not. This is extra safe net
-                var user = HttpContext.Session["User"] as UserModel;
+                var user = HttpContext.Session.GetUser();
 
                 if (user != null && user.IsAdmin)
                 {
@@ -1414,11 +1462,7 @@ namespace KSM.Presentation.Controllers
                 }
 
                 //remove market list cache
-                if (HttpContext.Cache["MarketList"] != null)
-                {
-                    //HttpContext.Cache["MarketList"] = null;
-                    HttpContext.Cache.Remove("MarketList");
-                }
+                _cache.Remove("MarketList");
 
                 return Json(new { message = "New Market Created Successfully." });
             }
@@ -1429,12 +1473,16 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public JsonResult SaveSocialLinks(SocialLink model)
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateJsonRequest]
+        public JsonResult SaveSocialLinks([FromBody] SocialLinksRequest request)
         {
+            var model = request.Model;
             try
             {
                 //validate if admin is creating the new market or not. This is extra safe net
-                UserModel user = HttpContext.Session["User"] as UserModel;
+                UserModel user = HttpContext.Session.GetUser();
 
                 if (user != null && user.IsAdmin)
                 {
@@ -1486,7 +1534,7 @@ namespace KSM.Presentation.Controllers
 
         public bool ValidateDomain()
         {
-            string domain = Request.Url.Scheme + System.Uri.SchemeDelimiter + Request.Url.Host + (Request.Url.IsDefaultPort ? "" : ":" + Request.Url.Port);
+            string domain = Request.Scheme + System.Uri.SchemeDelimiter + Request.Host.Value;
 
             //Logger.Info("Domain Is : {0}", domain);
 
@@ -1509,12 +1557,12 @@ namespace KSM.Presentation.Controllers
             try
             {
                 var url = "https://ksmvalidation.azurewebsites.net/api/validate";
-                var client = new RestClient(url)
+                var client = new RestClient(new RestClientOptions(url)
                 {
-                    Timeout = -1
-                };
-                var request = new RestRequest(Method.GET);
-                IRestResponse response = client.Execute(request);
+                    Timeout = System.Threading.Timeout.InfiniteTimeSpan
+                });
+                var request = new RestRequest();
+                RestResponse response = client.Execute(request);
 
                 if (response.StatusCode == System.Net.HttpStatusCode.OK)
                 {
@@ -1601,41 +1649,6 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        private void SetUserAuthorizationCookie(UserModel user)
-        {
-            Logger.Info("SetUserAuthorizationCookie method entry");
-
-            int timeout = 525600; // Timeout in minutes, 525600 = 365 days.
-            FormsAuthenticationTicket ticket = new FormsAuthenticationTicket(user.UserName.Trim(), true, timeout);
-            //string encrypted = FormsAuthentication.Encrypt(ticket);
-
-
-            //System.Web.HttpCookie cookie = new System.Web.HttpCookie(FormsAuthentication.FormsCookieName, encrypted)
-            //{
-            //    Expires = System.DateTime.Now.AddMinutes(timeout)
-            //};
-
-            //HttpContext.Response.Cookies.Add(cookie);
-
-            // cookie name :- SattaMatkav2
-            System.Web.HttpCookie cookie = new System.Web.HttpCookie(cookieNameToSet, user.UserName.Trim())
-            {
-                Expires = System.DateTime.Now.AddMinutes(timeout),
-                Secure = true,
-                SameSite = System.Web.SameSiteMode.Lax
-            };
-
-            //// cookie name :- SattaMatka
-            //System.Web.HttpCookie cookie = new System.Web.HttpCookie("SattaMatkav1", user.UserName.Trim())
-            //{
-            //    Expires = System.DateTime.Now.AddMinutes(timeout)
-            //};
-
-            HttpContext.Response.Cookies.Add(cookie);
-
-            Logger.Info("Auth cookie set for user: " + user.UserName);
-        }
-
         private void RemoveForumCache(ForumModel forumModel)
         {
             if (forumModel.ForumType == 3)
@@ -1667,17 +1680,17 @@ namespace KSM.Presentation.Controllers
 
         public List<ResultMenucls> GetMarketList(string forumType)
         {
-            if (HttpContext.Cache["MarketList"] == null)
+            if (!_cache.TryGetValue("MarketList", out List<ResultMenucls> cachedMarketList))
             {
                 Logger.Info("Market List from cache is not found. Getting from Database for " + forumType);
                 var resultMenulist = _userService.GetResultMenuList();
-                HttpContext.Cache["MarketList"] = resultMenulist;
+                _cache.Set("MarketList", resultMenulist);
                 return resultMenulist;
             }
             else
             {
                 //Logger.Info("Retreived Market List from cache for " + forumType);
-                return HttpContext.Cache["MarketList"] as List<ResultMenucls>;
+                return cachedMarketList;
             }
 
         }
@@ -1691,8 +1704,11 @@ namespace KSM.Presentation.Controllers
             return _rdm.Next(_min, _max);
         }
 
-        public JsonResult SendOTP(string mobileNumber)
+        [HttpPost]
+        [ValidateJsonRequest]
+        public JsonResult SendOTP([FromBody] SendOtpRequest request)
         {
+            var mobileNumber = request.MobileNumber;
             try
             {
 #if !DEBUG
@@ -1736,8 +1752,12 @@ namespace KSM.Presentation.Controllers
             }
         }
 
-        public JsonResult OTPVerification(string mobileNumber, string otp)
+        [HttpPost]
+        [ValidateJsonRequest]
+        public JsonResult OTPVerification([FromBody] VerifyOtpRequest request)
         {
+            var mobileNumber = request.MobileNumber;
+            var otp = request.Otp;
             try
             {
                 _userService.OTPVerification(mobileNumber, otp);
@@ -1784,7 +1804,7 @@ namespace KSM.Presentation.Controllers
     {
         public static bool ShowInRed(string number)
         {
-            var showInRedNumbers = ConfigurationManager.AppSettings["ShowInRedNumbers"];
+            var showInRedNumbers = AppConfig.Setting("ShowInRedNumbers");
 
             if (showInRedNumbers.Contains(number))
                 return true;
@@ -1802,7 +1822,7 @@ namespace KSM.Presentation.Controllers
                 filterContext.Result = new ViewResult
                 {
                     ViewName = "UnAuthorized",
-                    ViewData = filterContext.Controller.ViewData,
+                    ViewData = ((Controller)filterContext.Controller).ViewData,
                 };
 
                 return;
@@ -1810,7 +1830,7 @@ namespace KSM.Presentation.Controllers
 
             if (!Validate(filterContext, out string message))
             {
-                var data = new ViewDataDictionary
+                var data = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary())
                             {
                                 { "Message", message },
                             };
@@ -1831,8 +1851,8 @@ namespace KSM.Presentation.Controllers
 
         public bool ValidateDomain(ActionExecutingContext filterContext)
         {
-            var request = filterContext.RequestContext.HttpContext.Request;
-            string domain = request.Url.Scheme + System.Uri.SchemeDelimiter + request.Url.Host + (request.Url.IsDefaultPort ? "" : ":" + request.Url.Port);
+            var request = filterContext.HttpContext.Request;
+            string domain = request.Scheme + System.Uri.SchemeDelimiter + request.Host.Value;
 
             if (domain.ToLower().Contains("kapilsattamatka.in")
                 || domain.ToLower().Contains("kapilsattamatka.azurewebsites.net")
@@ -1854,18 +1874,18 @@ namespace KSM.Presentation.Controllers
 
             try
             {
-                var request = filterContext.RequestContext.HttpContext.Request;
-                string domain = request.Url.Scheme + System.Uri.SchemeDelimiter + request.Url.Host + (request.Url.IsDefaultPort ? "" : ":" + request.Url.Port);
+                var request = filterContext.HttpContext.Request;
+                string domain = request.Scheme + System.Uri.SchemeDelimiter + request.Host.Value;
 
                 var url = "https://ksmvalidation.azurewebsites.net/api/validation?domain=" + domain;
 
-                var client = new RestClient(url)
+                var client = new RestClient(new RestClientOptions(url)
                 {
-                    Timeout = 2000
-                };
+                    Timeout = TimeSpan.FromMilliseconds(2000)
+                });
 
-                var req = new RestRequest(Method.GET);
-                IRestResponse response = client.Execute(req);
+                var req = new RestRequest();
+                RestResponse response = client.Execute(req);
 
                 if (response.StatusCode == System.Net.HttpStatusCode.OK)
                 {
@@ -1894,156 +1914,42 @@ namespace KSM.Presentation.Controllers
 
     }
 
-    public class AutoLogin : ActionFilterAttribute
+    public class GlobalViewDataAttribute : ActionFilterAttribute
     {
-        private readonly UserRepository _userService;
-
-        public AutoLogin()
+        private static UserRepository CreateUserService(HttpContext context)
         {
-            _userService = new UserRepository();
+            var loggerFactory = context.RequestServices.GetRequiredService<ILoggerFactory>();
+            return new UserRepository(loggerFactory.CreateLogger<UserRepository>(), loggerFactory, context.RequestServices.GetService<IMemoryCache>());
         }
 
-        private static readonly Logger Logger = NLog.LogManager.GetCurrentClassLogger();
-        public override void OnActionExecuting(ActionExecutingContext filterContext)
-        {
-            //IP  block logic
-            var ip = GetIp();
-
-            UserRepository _userService = new UserRepository();
-            string actionName = filterContext.ActionDescriptor.ActionName;
-
-            System.Web.HttpCookie cookie = HttpContext.Current.Request.Cookies.Get("SattaMatkav2");
-
-            if (cookie == null)
-            {
-                //re direct to login page
-                Logger.Info("Auth Cookie is null..");
-
-                if (actionName.Contains("Admin"))
-                    Logger.Info("Admin : Auth Cookie is null");
-            }
-
-            if (cookie != null && cookie.Value != string.Empty)
-            {
-                try
-                {
-                    //FormsAuthenticationTicket ticket = FormsAuthentication.Decrypt(cookie.Value);
-                    //var userName = ticket.Name;
-
-                    var userName = cookie.Value;
-
-                    //Logger.Info($"{userName} cookie found.");
-
-                    if (userName.ToLower().Trim() == "admin" || userName.ToLower().Trim() == "sateesh")
-                    {
-                        //Logger.Info($"{userName} cookie found.");
-
-                        ////expire the cookie
-                        //cookie.Expires = DateTime.Now.AddDays(-1);
-                        //filterContext.HttpContext.Response.Cookies.Add(cookie);
-
-                        //filterContext.Result = new RedirectResult("~/Home/Login");
-
-                        //Controller controller = filterContext.Controller as Controller;
-                        //controller.HttpContext.Response.Redirect("./Login");
-                    }
-
-                    if (filterContext.HttpContext.Session["User"] == null)
-                    {
-                        var userId = _userService.GetUserIdByName(userName);
-                        var user = _userService.GetUserModelById(userId);
-
-                        if (user != null)
-                        {
-                            filterContext.HttpContext.Session["User"] = user;
-                        }
-                        else
-                        {
-                            //if user is not found re-direct to login page
-                            filterContext.Result = new RedirectResult("~/Home/Login", true);
-                        }
-
-                        var json = JsonConvert.SerializeObject(user, Formatting.Indented);
-                        Logger.Info("Auth Cookie is found,but session is null for user  : " + userName + " And now session is created for User with " + userId);
-
-                        if (actionName.Contains("Admin"))
-                            Logger.Info("Admin : Auth Cookie is found,but session is null for user  : " + userName + "And now session is created for User : " + json);
-
-                    }
-                    else
-                    {
-                        Logger.Info("Auth Cookie is found and session is present for user : " + userName);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error("Can't decrypt cookie! {0}", ex.Message);
-
-                    filterContext.Result = new RedirectResult("~/Home/Login");
-                    Logger.Error("Redirecting to Login page");
-                }
-            }
-
-
-            base.OnActionExecuting(filterContext);
-        }
         public override void OnResultExecuting(ResultExecutingContext filterContext)
         {
-            if (filterContext.HttpContext.Session["User"] != null)
+            if (filterContext.ActionDescriptor.EndpointMetadata.OfType<OverrideActionFiltersAttribute>().Any())
+                return;
+
+            var logger = filterContext.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger<GlobalViewDataAttribute>();
+            var _userService = CreateUserService(filterContext.HttpContext);
+            var cache = filterContext.HttpContext.RequestServices.GetRequiredService<IMemoryCache>();
+            var controller = filterContext.Controller as Controller;
+
+            if (filterContext.HttpContext.Session.GetUser() != null)
             {
-                filterContext.Controller.ViewBag.IsAdmin = "Hello Foo";
-                base.OnResultExecuting(filterContext);
+                controller.ViewBag.IsAdmin = "Hello Foo";
             }
 
             // social links
-            if (filterContext.HttpContext.Cache["Settings"] == null)
+            if (!cache.TryGetValue("Settings", out Dictionary<string, string> cacheSettings))
             {
-                Logger.Info("Settings List from cache is not found. Reading from database..");
+                logger.Info("Settings List from cache is not found. Reading from database..");
 
-                var settings = _userService.GetSocialLinks();
-                filterContext.HttpContext.Cache["Settings"] = settings;
+                cacheSettings = _userService.GetSocialLinks();
+                cache.Set("Settings", cacheSettings);
             }
 
-            var cacheSettings = filterContext.HttpContext.Cache["Settings"] as Dictionary<string, string>;
-
-            filterContext.Controller.ViewBag.WhatsappLink = cacheSettings.Where(o => o.Key == "WhatsappLink").FirstOrDefault().Value;
-            filterContext.Controller.ViewBag.TelegramLink = cacheSettings.Where(o => o.Key == "TelegramLink").FirstOrDefault().Value;
-            filterContext.Controller.ViewBag.CallMobileNumber = cacheSettings.Where(o => o.Key == "MobileNumber").FirstOrDefault().Value;
-        }
-
-        public void ExpireOldCookie()
-        {
-
-
-        }
-
-        public string GetIp()
-        {
-            //string ip = System.Web.HttpContext.Current.Request.ServerVariables["HTTP_X_FORWARDED_FOR"];
-
-            //if (string.IsNullOrEmpty(ip))
-            //{
-            //    Logger.Info("IP Address: HTTP_X_FORWARDED_FOR is NULL");
-
-            //    ip = System.Web.HttpContext.Current.Request.ServerVariables["REMOTE_ADDR"];
-
-            //    Logger.Info($"IP Address: REMOTE_ADDR is {ip}");
-
-            //    if (ip == "::1")
-            //    {
-            //        ip = HttpContext.Current.Request.UserHostAddress;
-            //        Logger.Info($"IP Address: UserHostAddress is {ip}");
-            //    }
-            //}
-
-            //log the referer
-            var referer = System.Web.HttpContext.Current.Request.ServerVariables["HTTP_REFERER"];
-            if (!string.IsNullOrEmpty(referer))
-            {
-                Logger.Info($"HTTP_REFERER: {referer}");
-            }
-
-            return "";
+            controller.ViewBag.WhatsappLink = cacheSettings.Where(o => o.Key == "WhatsappLink").FirstOrDefault().Value;
+            controller.ViewBag.TelegramLink = cacheSettings.Where(o => o.Key == "TelegramLink").FirstOrDefault().Value;
+            controller.ViewBag.CallMobileNumber = cacheSettings.Where(o => o.Key == "MobileNumber").FirstOrDefault().Value;
+            base.OnResultExecuting(filterContext);
         }
     }
 

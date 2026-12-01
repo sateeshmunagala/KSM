@@ -425,7 +425,7 @@
         <p align="center">
             <div style="background-color:#153e7e;border:2px solid gray;color:white;padding:6px;" align="center">
                 @{
-                    var user = Session["User"];
+                    var user = Context.Session.GetString("AuthenticatedUser:v2");
 
                     if (user != null)
                     {

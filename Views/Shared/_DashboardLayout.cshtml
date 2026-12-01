@@ -4,11 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Magnus</title>
-    @Styles.Render("~/bundles/styles")
-    @Scripts.Render("~/bundles/modernizr")
-    @Scripts.Render("~/bundles/jquery")
-    @Scripts.Render("~/bundles/jqueryval")
-    @Scripts.Render("~/bundles/scripts")
+    <script src="~/Scripts/modernizr-2.8.3.js"></script>
+    <script src="~/Scripts/jquery-3.4.1.js"></script>
+    <script src="~/Scripts/jquery.validate.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
     @RenderSection("styles", required: false) 
 
 
@@ -20,7 +19,7 @@
     </div>
     <!-- Loading END -->
     <div class="wrapper">
-        @Html.Partial("Header")
+        @Html.Partial("header")
         @*@Html.Partial("LeftSideMenu")*@
         <div class="content-wrapper">
             @RenderBody()
@@ -29,7 +28,7 @@
     </div>
 
 
-    @Scripts.Render("~/bundles/bootstrap")
+    <script src="~/Scripts/bootstrap.js"></script>
     @RenderSection("scripts", required: false)
 </body>
 </html>

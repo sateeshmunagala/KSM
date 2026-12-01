@@ -89,7 +89,7 @@
                 }
             </div>*@
 
-        @Html.Action("HomePageResult", "Home", true)
+        @await Component.InvokeAsync("HomePageResult")
 
         <div class="bdr-btm-white clr-white ptb-10">
             <button class="btn btn-primary btn-orange" onclick="window.location.href=window.location.href">Refresh</button>

@@ -1766,7 +1766,7 @@
                     'Accept': 'text/html' // Request HTML response now
                 },
                 // Only include body for POST, PUT, PATCH requests
-                body: JSON.stringify(dataToSend)
+                body: JSON.stringify(dataToSend || {})
             });
 
             if (!response.ok) {

@@ -10,21 +10,184 @@
 namespace KSM.Presentation.Repository
 {
     using System;
-    using System.Data.Entity;
-    using System.Data.Entity.Infrastructure;
-    using System.Data.Entity.Core.Objects;
+    using System.Collections.Generic;
     using System.Linq;
+    using Microsoft.Data.SqlClient;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Configuration;
     
     public partial class KSMEntities : DbContext
     {
         public KSMEntities()
-            : base(KSM.Presentation.Models.AppConfig.EntitiesConnectionString)
         {
         }
-    
-        protected override void OnModelCreating(DbModelBuilder modelBuilder)
+
+        public KSMEntities(DbContextOptions<KSMEntities> options)
+            : base(options)
         {
-            throw new UnintentionalCodeFirstException();
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (optionsBuilder.IsConfigured)
+            {
+                return;
+            }
+
+            // Parameterless construction (legacy `new KSMEntities()` call sites) reads the plain SQL Server connection string.
+            var connectionString = KSM.Presentation.Models.AppConfig.Configuration?.GetConnectionString("KSMEntities");
+            optionsBuilder.UseSqlServer(connectionString);
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // Store table names are singular (dbo schema); the DbSet names are the pluralised EF6 entity-set names.
+            modelBuilder.Entity<BestForum>().ToTable("BestForum", "dbo");
+            modelBuilder.Entity<Forum>().ToTable("Forum", "dbo");
+            modelBuilder.Entity<ForumPost>().ToTable("ForumPost", "dbo");
+            modelBuilder.Entity<ForumTwo>().ToTable("ForumTwo", "dbo");
+            modelBuilder.Entity<ForumTwoPost>().ToTable("ForumTwoPost", "dbo");
+            modelBuilder.Entity<FreeGameMenu>().ToTable("FreeGameMenu", "dbo");
+            modelBuilder.Entity<GameChart>().ToTable("GameChart", "dbo");
+            modelBuilder.Entity<MenuResultDetail>().ToTable("MenuResultDetail", "dbo");
+            modelBuilder.Entity<OTPVerification>().ToTable("OTPVerification", "dbo");
+            modelBuilder.Entity<Report>().ToTable("Report", "dbo");
+            modelBuilder.Entity<ResultMenu>().ToTable("ResultMenu", "dbo");
+            modelBuilder.Entity<ResultMenuOption>().ToTable("ResultMenuOption", "dbo");
+            modelBuilder.Entity<Setting>().ToTable("Setting", "dbo");
+            modelBuilder.Entity<User>().ToTable("User", "dbo");
+            modelBuilder.Entity<UserPlayGame>().ToTable("UserPlayGame", "dbo");
+            modelBuilder.Entity<UserPointHistory>().ToTable("UserPointHistory", "dbo");
+
+            // Keys that do not follow the EF Core "Id" / "<Type>Id" convention.
+            modelBuilder.Entity<ResultMenu>().HasKey(e => e.MenuId);
+            modelBuilder.Entity<ResultMenuOption>().HasKey(e => e.MenuOptionId);
+            modelBuilder.Entity<UserPointHistory>().HasKey(e => e.HistoryId);
+
+            // Preserve legacy SQL Server types where EF Core conventions would use datetime2 or nvarchar(max).
+            modelBuilder.Entity<FreeGameMenu>(entity =>
+            {
+                entity.Property(e => e.Open).HasColumnType("nchar(50)");
+                entity.Property(e => e.Jodi).HasColumnType("nchar(50)");
+                entity.Property(e => e.Panna).HasColumnType("nchar(50)");
+                entity.Property(e => e.CreatedDate).HasColumnType("datetime");
+                entity.Property(e => e.UpdatedDate).HasColumnType("datetime");
+            });
+            modelBuilder.Entity<GameChart>(entity =>
+            {
+                entity.Property(e => e.WeekDay).HasColumnType("nvarchar(60)");
+                entity.Property(e => e.ChartDate).HasColumnType("datetime");
+                entity.Property(e => e.CreatedDate).HasColumnType("datetime");
+                entity.Property(e => e.UpdatedDate).HasColumnType("datetime");
+                entity.Property(e => e.WeekStartDate).HasColumnType("datetime");
+                entity.Property(e => e.WeekEndDate).HasColumnType("datetime");
+            });
+            modelBuilder.Entity<MenuResultDetail>(entity =>
+            {
+                entity.Property(e => e.CreatedDate).HasColumnType("datetime");
+                entity.Property(e => e.UpdatedDate).HasColumnType("datetime");
+                entity.Property(e => e.WeekStartDate).HasColumnType("datetime");
+                entity.Property(e => e.WeekEndDate).HasColumnType("datetime");
+            });
+            modelBuilder.Entity<OTPVerification>(entity =>
+            {
+                entity.Property(e => e.MobileNumber).HasColumnType("varchar(50)");
+                entity.Property(e => e.OTP).HasColumnType("varchar(10)");
+                entity.Property(e => e.CreatedDate).HasColumnType("datetime");
+                entity.Property(e => e.UpdatedDate).HasColumnType("datetime");
+                entity.Property(e => e.APIResponse).HasColumnType("varchar(1000)");
+                entity.Property(e => e.SMSType).HasColumnType("varchar(50)");
+                entity.Property(e => e.StringColumn1).HasColumnType("varchar(500)");
+                entity.Property(e => e.SMSMessage).HasColumnType("varchar(500)");
+            });
+            modelBuilder.Entity<Report>()
+                .Property(e => e.SearchedDateTime).HasColumnType("datetime");
+            modelBuilder.Entity<ResultMenu>(entity =>
+            {
+                entity.Property(e => e.OpenOne).HasColumnType("nchar(10)");
+                entity.Property(e => e.OpenTwo).HasColumnType("nchar(10)");
+                entity.Property(e => e.ClosedOne).HasColumnType("nchar(10)");
+                entity.Property(e => e.ClosedTwo).HasColumnType("nchar(10)");
+                entity.Property(e => e.PanelDisplayName).HasColumnType("varchar(150)");
+                entity.Property(e => e.CreatedDate).HasColumnType("datetime");
+                entity.Property(e => e.UpdatedDate).HasColumnType("datetime");
+                entity.Property(e => e.ChartStartDate).HasColumnType("datetime");
+            });
+            modelBuilder.Entity<ResultMenuOption>(entity =>
+            {
+                entity.Property(e => e.Option).HasColumnType("varchar(500)");
+                entity.Property(e => e.CreatedDate).HasColumnType("datetime");
+                entity.Property(e => e.UpdatedTime).HasColumnType("datetime");
+            });
+            modelBuilder.Entity<Setting>()
+                .Property(e => e.Name).HasColumnType("nvarchar(200)");
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.Property(e => e.UserName).HasColumnType("nvarchar(50)");
+                entity.Property(e => e.MobileNumber).HasColumnType("nchar(10)");
+                entity.Property(e => e.Password).HasColumnType("nchar(20)");
+                entity.Property(e => e.OTP).HasColumnType("varchar(200)");
+                entity.Property(e => e.ImagePath).HasColumnType("varchar(200)");
+                entity.Property(e => e.City).HasColumnType("varchar(200)");
+                entity.Property(e => e.CreatedDate).HasColumnType("datetime");
+                entity.Property(e => e.UpdatedDate).HasColumnType("datetime");
+                entity.Property(e => e.DOB).HasColumnType("datetime");
+            });
+            modelBuilder.Entity<UserPlayGame>(entity =>
+            {
+                entity.Property(e => e.GameResult).HasColumnType("varchar(20)");
+                entity.Property(e => e.CreatedDate).HasColumnType("datetime");
+                entity.Property(e => e.UpdatedDate).HasColumnType("datetime");
+            });
+            modelBuilder.Entity<UserPointHistory>(entity =>
+            {
+                entity.Property(e => e.PointType).HasColumnType("nchar(10)");
+                entity.Property(e => e.CreatedDate).HasColumnType("datetime");
+            });
+
+            // Relationships from the EDMX. GameChart/MenuResultDetail each have two navigations to ResultMenu
+            // that share one FK column (GameId / MenuId), so both pairs are mapped explicitly.
+            modelBuilder.Entity<BestForum>().HasOne(e => e.User).WithMany(e => e.BestForums)
+                .HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<Forum>().HasOne(e => e.User).WithMany(e => e.Fora)
+                .HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<ForumTwo>().HasOne(e => e.User).WithMany(e => e.ForumTwoes)
+                .HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<ForumPost>().HasOne(e => e.Forum).WithMany(e => e.ForumPosts)
+                .HasForeignKey(e => e.ForumId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<ForumPost>().HasOne(e => e.User).WithMany(e => e.ForumPosts)
+                .HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<ForumTwoPost>().HasOne(e => e.ForumTwo).WithMany(e => e.ForumTwoPosts)
+                .HasForeignKey(e => e.ForumId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<ForumTwoPost>().HasOne(e => e.User).WithMany(e => e.ForumTwoPosts)
+                .HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<GameChart>().HasOne(e => e.ResultMenu).WithMany(e => e.GameCharts)
+                .HasForeignKey(e => e.GameId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<GameChart>().HasOne(e => e.ResultMenu1).WithMany(e => e.GameCharts1)
+                .HasForeignKey(e => e.GameId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<MenuResultDetail>().HasOne(e => e.ResultMenu).WithMany(e => e.MenuResultDetails)
+                .HasForeignKey(e => e.MenuId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<MenuResultDetail>().HasOne(e => e.ResultMenu1).WithMany(e => e.MenuResultDetails1)
+                .HasForeignKey(e => e.MenuId).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<ResultMenuOption>().HasOne(e => e.ResultMenu).WithMany(e => e.ResultMenuOptions)
+                .HasForeignKey(e => e.ResultMenuId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<UserPlayGame>().HasOne(e => e.ResultMenuOption).WithMany(e => e.UserPlayGames)
+                .HasForeignKey(e => e.MenuOptionId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<UserPlayGame>().HasOne(e => e.User).WithMany(e => e.UserPlayGames)
+                .HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<UserPointHistory>().HasOne(e => e.User).WithMany(e => e.UserPointHistories)
+                .HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction);
+
+            // EF6 lazy-loaded these on first access; EF Core does not, so they are always loaded with their parent.
+            modelBuilder.Entity<BestForum>().Navigation(e => e.User).AutoInclude();
+            modelBuilder.Entity<Forum>().Navigation(e => e.User).AutoInclude();
+            modelBuilder.Entity<ForumTwo>().Navigation(e => e.User).AutoInclude();
+            modelBuilder.Entity<ForumTwo>().Navigation(e => e.ForumTwoPosts).AutoInclude();
+            modelBuilder.Entity<ForumTwoPost>().Navigation(e => e.User).AutoInclude();
+            modelBuilder.Entity<MenuResultDetail>().Navigation(e => e.ResultMenu).AutoInclude();
         }
     
         public virtual DbSet<BestForum> BestForums { get; set; }
@@ -44,81 +207,67 @@ namespace KSM.Presentation.Repository
         public virtual DbSet<OTPVerification> OTPVerifications { get; set; }
         public virtual DbSet<Setting> Settings { get; set; }
     
-        public virtual ObjectResult<GameChartPanel_Result> GameChartPanel(Nullable<int> gameId, Nullable<int> gameTypeId)
+        private static SqlParameter IntParameter(string name, int? value)
         {
-            var gameIdParameter = gameId.HasValue ?
-                new ObjectParameter("gameId", gameId) :
-                new ObjectParameter("gameId", typeof(int));
-    
-            var gameTypeIdParameter = gameTypeId.HasValue ?
-                new ObjectParameter("gameTypeId", gameTypeId) :
-                new ObjectParameter("gameTypeId", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<GameChartPanel_Result>("GameChartPanel", gameIdParameter, gameTypeIdParameter);
+            return new SqlParameter(name, System.Data.SqlDbType.Int) { Value = (object)value ?? DBNull.Value };
+        }
+
+        public virtual List<GameChartPanel_Result> GameChartPanel(Nullable<int> gameId, Nullable<int> gameTypeId)
+        {
+            return Database.SqlQueryRaw<GameChartPanel_Result>(
+                "EXEC dbo.GameChartPanel @gameId, @gameTypeId",
+                IntParameter("gameId", gameId),
+                IntParameter("gameTypeId", gameTypeId)).ToList();
         }
     
-        public virtual ObjectResult<GameChartPanel1_Result> GameChartPanel1(Nullable<int> gameId, Nullable<int> gameTypeId)
+        public virtual List<GameChartPanel1_Result> GameChartPanel1(Nullable<int> gameId, Nullable<int> gameTypeId)
         {
-            var gameIdParameter = gameId.HasValue ?
-                new ObjectParameter("gameId", gameId) :
-                new ObjectParameter("gameId", typeof(int));
-    
-            var gameTypeIdParameter = gameTypeId.HasValue ?
-                new ObjectParameter("gameTypeId", gameTypeId) :
-                new ObjectParameter("gameTypeId", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<GameChartPanel1_Result>("GameChartPanel1", gameIdParameter, gameTypeIdParameter);
+            return Database.SqlQueryRaw<GameChartPanel1_Result>(
+                "EXEC dbo.GameChartPanel1 @gameId, @gameTypeId",
+                IntParameter("gameId", gameId),
+                IntParameter("gameTypeId", gameTypeId)).ToList();
         }
     
-        public virtual ObjectResult<RecordMenuPanel_Result> RecordMenuPanel(Nullable<int> menuId)
+        public virtual List<RecordMenuPanel_Result> RecordMenuPanel(Nullable<int> menuId)
         {
-            var menuIdParameter = menuId.HasValue ?
-                new ObjectParameter("MenuId", menuId) :
-                new ObjectParameter("MenuId", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<RecordMenuPanel_Result>("RecordMenuPanel", menuIdParameter);
+            return Database.SqlQueryRaw<RecordMenuPanel_Result>(
+                "EXEC dbo.RecordMenuPanel @MenuId",
+                IntParameter("MenuId", menuId)).ToList();
         }
     
         public virtual int UpdateGameResult(Nullable<int> menuId, Nullable<int> menuOptionId, Nullable<int> bidValue)
         {
-            var menuIdParameter = menuId.HasValue ?
-                new ObjectParameter("menuId", menuId) :
-                new ObjectParameter("menuId", typeof(int));
-    
-            var menuOptionIdParameter = menuOptionId.HasValue ?
-                new ObjectParameter("menuOptionId", menuOptionId) :
-                new ObjectParameter("menuOptionId", typeof(int));
-    
-            var bidValueParameter = bidValue.HasValue ?
-                new ObjectParameter("bidValue", bidValue) :
-                new ObjectParameter("bidValue", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("UpdateGameResult", menuIdParameter, menuOptionIdParameter, bidValueParameter);
+            return Database.ExecuteSqlRaw(
+                "EXEC dbo.UpdateGameResult @menuId, @menuOptionId, @bidValue",
+                IntParameter("menuId", menuId),
+                IntParameter("menuOptionId", menuOptionId),
+                IntParameter("bidValue", bidValue));
         }
     
-        public virtual ObjectResult<Reports1_Result> Reports1()
+        // The EDMX has no store mapping for Reports1; the only matching store procedure is dbo.Reports. Verify.
+        public virtual List<Reports1_Result> Reports1()
         {
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<Reports1_Result>("Reports1");
+            return Database.SqlQueryRaw<Reports1_Result>("EXEC dbo.Reports").ToList();
         }
     
-        public virtual ObjectResult<AllReports_Result> AllReports()
+        public virtual List<AllReports_Result> AllReports()
         {
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<AllReports_Result>("AllReports");
+            return Database.SqlQueryRaw<AllReports_Result>("EXEC dbo.AllReports").ToList();
         }
     
-        public virtual ObjectResult<AllTimeReport_Result1> AllTimeReport()
+        public virtual List<AllTimeReport_Result1> AllTimeReport()
         {
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<AllTimeReport_Result1>("AllTimeReport");
+            return Database.SqlQueryRaw<AllTimeReport_Result1>("EXEC dbo.AllTimeReport").ToList();
         }
     
-        public virtual ObjectResult<TodayReport_Result1> TodayReport()
+        public virtual List<TodayReport_Result1> TodayReport()
         {
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<TodayReport_Result1>("TodayReport");
+            return Database.SqlQueryRaw<TodayReport_Result1>("EXEC dbo.TodayReport").ToList();
         }
     
-        public virtual ObjectResult<YesterdayReport_Result1> YesterdayReport()
+        public virtual List<YesterdayReport_Result1> YesterdayReport()
         {
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction<YesterdayReport_Result1>("YesterdayReport");
+            return Database.SqlQueryRaw<YesterdayReport_Result1>("EXEC dbo.YesterdayReport").ToList();
         }
     }
 }

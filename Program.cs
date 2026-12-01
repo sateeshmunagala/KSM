@@ -3,6 +3,7 @@ using System.Globalization;
 using KSM.Presentation.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
@@ -11,6 +12,11 @@ using Microsoft.Extensions.Hosting;
 using NLog.Web;
 
 var builder = WebApplication.CreateBuilder(args);
+if (builder.Environment.IsDevelopment())
+{
+    // GenerateAssemblyInfo is off, so the default user-secrets lookup (assembly attribute) finds nothing.
+    builder.Configuration.AddUserSecrets("ksm-presentation-secrets");
+}
 builder.Host.UseNLog();
 
 var culture = new CultureInfo("en-AU");
@@ -34,6 +40,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     {
         o.LoginPath = builder.Configuration["Authentication:LoginPath"] ?? "/Home/Login";
         o.Cookie.Name = builder.Configuration["Authentication:CookieName"] ?? ".ASPXFORMSAUTH";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Lax;
+        o.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
         o.ExpireTimeSpan = TimeSpan.FromMinutes(builder.Configuration.GetValue("Authentication:ExpireMinutes", 52000));
         o.SlidingExpiration = true;
     });

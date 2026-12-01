@@ -4,22 +4,22 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Globalization;
-using NLog;
-using System.Web;
-using System.Web.Mvc;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using DevTrends.MvcDonutCaching;
-using System.Configuration;
-using Newtonsoft.Json;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace KSM.Presentation.Repository
 {
     public class UserRepository
     {
         public int countPerPage = 20;
-        private static readonly Logger Logger = NLog.LogManager.GetCurrentClassLogger();
-        private static readonly Logger forumPostsLogger = NLog.LogManager.GetLogger("ForumPostsLogger");
+        private readonly ILogger<UserRepository> Logger;
+        private readonly ILogger forumPostsLogger;
+        private readonly IMemoryCache _cache;
 
         string smsUserName = "***";
         string smsPassword = "***";
@@ -28,13 +28,15 @@ namespace KSM.Presentation.Repository
         //string OTPSMSUrl = "http://tra.bulksmshyderabad.co.in/websms/sendsms.aspx?userid=***&password=***&sender=SMSHYD&mobileno={#mobilenumber#}&msg=Your OTP for Change of Name is {#otp#}. The OTP is valid for the next 3 Days.SMSHYD&peid=1201159107652078564&%20&tpid=1507164145344065941";
         string OTPSMSUrl = "http://tra.bulksmshyderabad.co.in/websms/sendsms.aspx?userid=***&password=***&sender=SMSPPL&mobileno={#mobilenumber#}&msg=Your OTP for registration is {#otp#}. Valid for {#expirytime#} hours.INTECH&peid=1701158036727349102&%20&tpid=1407168007314988777";
 
-        public UserRepository()
+        public UserRepository(ILogger<UserRepository> logger = null, ILoggerFactory loggerFactory = null, IMemoryCache cache = null)
         {
-            // UpdateMenuResult();
+            Logger = logger ?? NullLogger<UserRepository>.Instance;
+            forumPostsLogger = loggerFactory?.CreateLogger("ForumPostsLogger") ?? NullLogger.Instance;
+            _cache = cache;
         }
         public UserModel CreateUser(UserModel user)
         {
-            var autoApproveFlag = ConfigurationManager.AppSettings["GuessingForumAutoApproveRegisteredUsersFlag"];
+            var autoApproveFlag = AppConfig.Setting("GuessingForumAutoApproveRegisteredUsersFlag");
 
             using (var db = new KSMEntities())
             {
@@ -289,19 +291,19 @@ namespace KSM.Presentation.Repository
         {
             using (var db = new KSMEntities())
             {
-                Logger.Info("DeleteChatHistory " + selectedDate.Year.ToString() + "__Month: " + selectedDate.Month.ToString() + "__Day: " + selectedDate.Day.ToString());
+                Logger.LogInformation("DeleteChatHistory " + selectedDate.Year.ToString() + "__Month: " + selectedDate.Month.ToString() + "__Day: " + selectedDate.Day.ToString());
 
                 var dateToDelete = selectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-                Logger.Info(dateToDelete);
+                Logger.LogInformation(dateToDelete);
 
                 var queryDeleteExpertForum = $"delete from [BestForum] Where CreatedOnUtc < '{dateToDelete}'";
                 var queryDeleteChattingForum = $"delete from [Forum] Where CreatedOnUtc < '{dateToDelete}'";
                 var queryDeleteGuessingForum = $"delete from [ForumTwo] Where CreatedOnUtc < '{dateToDelete}'";
 
-                db.Database.ExecuteSqlCommand(queryDeleteExpertForum);
-                db.Database.ExecuteSqlCommand(queryDeleteChattingForum);
-                db.Database.ExecuteSqlCommand(queryDeleteGuessingForum);
+                db.Database.ExecuteSqlRaw(queryDeleteExpertForum);
+                db.Database.ExecuteSqlRaw(queryDeleteChattingForum);
+                db.Database.ExecuteSqlRaw(queryDeleteGuessingForum);
             }
         }
 
@@ -539,7 +541,7 @@ namespace KSM.Presentation.Repository
                             model.ForumType
                         };
 
-                        forumPostsLogger.Info(jsonModel);
+                        forumPostsLogger.LogInformation(JsonSerializer.Serialize(jsonModel));
                     }
 
                     db.Fora.Remove(forumPost);
@@ -564,7 +566,7 @@ namespace KSM.Presentation.Repository
                             model.ForumType
                         };
 
-                        forumPostsLogger.Info(jsonModel);
+                        forumPostsLogger.LogInformation(JsonSerializer.Serialize(jsonModel));
                     }
 
                     db.BestForums.Remove(forumPost);
@@ -589,7 +591,7 @@ namespace KSM.Presentation.Repository
                             model.ForumType
                         };
 
-                        forumPostsLogger.Info(jsonModel);
+                        forumPostsLogger.LogInformation(JsonSerializer.Serialize(jsonModel));
                     }
 
                     db.ForumTwoes.Remove(forumPost);
@@ -1582,10 +1584,10 @@ namespace KSM.Presentation.Repository
             //DateTime baseDate = DateTime.Parse(gameModel.GameDate);
             DateTime baseDate = System.DateTime.MinValue;
 
-            Logger.Info("SaveChartInfo Method");
+            Logger.LogInformation("SaveChartInfo Method");
 
             //baseDate = Convert.ToDateTime(gameModel.GameDate);
-            Logger.Info(baseDate.ToString());
+            Logger.LogInformation(baseDate.ToString());
 
             try
             {
@@ -1593,13 +1595,13 @@ namespace KSM.Presentation.Repository
             }
             catch (FormatException ex)
             {
-                Logger.Error(ex);
+                Logger.LogError(ex, "Error parsing GameDate");
                 baseDate = DateTime.ParseExact(gameModel.GameDate, "dd-MM-yyyy HH:mm:ss", null);
-                Logger.Info(baseDate.ToString());
+                Logger.LogInformation(baseDate.ToString());
             }
             catch (Exception ex)
             {
-                Logger.Error(ex);
+                Logger.LogError(ex, "Error parsing GameDate");
                 throw;
             }
 
@@ -1656,8 +1658,8 @@ namespace KSM.Presentation.Repository
                         WeekNumber = GetWeekNumber(baseDate)
                     };
 
-                    Logger.Info(newItem.ChartDate.ToString());
-                    Logger.Info(Newtonsoft.Json.JsonConvert.SerializeObject(newItem));
+                    Logger.LogInformation(newItem.ChartDate.ToString());
+                    Logger.LogInformation(JsonSerializer.Serialize(newItem));
 
                     db.GameCharts.Add(newItem);
                     db.SaveChanges();
@@ -1669,7 +1671,7 @@ namespace KSM.Presentation.Repository
         {
             //DateTime marketChartStartDate = System.DateTime.MinValue;
 
-            Logger.Info("SaveChartInfo Method");
+            Logger.LogInformation("SaveChartInfo Method");
             //Logger.Info(marketChartStartDate.ToString());
 
             string[] formats = { "dd-MM-yyyy", "dd-MM-yyyy HH:mm:ss" };
@@ -1683,13 +1685,13 @@ namespace KSM.Presentation.Repository
             }
             catch (FormatException ex)
             {
-                Logger.Error(ex);
+                Logger.LogError(ex, "Error saving dynamic chart data");
                 //marketChartStartDate = DateTime.ParseExact(gameModel.GameDate, "dd-MM-yyyy HH:mm:ss", null);
-                Logger.Info(marketChartStartDate.ToString());
+                Logger.LogInformation(marketChartStartDate.ToString());
             }
             catch (Exception ex)
             {
-                Logger.Error(ex);
+                Logger.LogError(ex, "Error saving dynamic chart data");
                 throw;
             }
 
@@ -1997,41 +1999,18 @@ namespace KSM.Presentation.Repository
 
         public void RemoveCache(string urlToRemove)
         {
-            if (true)
-            {
-                HttpResponse.RemoveOutputCacheItem(urlToRemove);
+            // Placeholder: ASP.NET Core has no HttpResponse.RemoveOutputCacheItem; evict by key from IMemoryCache.
+            _cache?.Remove(urlToRemove);
 
-                Logger.Info("Cache Removed for url | " + urlToRemove + " | at | " + DateTime.Now.ToString());
-            }
-
+            Logger.LogInformation("Cache Removed for url | " + urlToRemove + " | at | " + DateTime.Now.ToString());
         }
 
         public void RemoveDonutCache(string actionMethod)
         {
-            if (true)
-            {
-                var cacheManager = new OutputCacheManager();
+            // Placeholder: MvcDonutCaching is gone; evict the "Home/{action}" key from IMemoryCache.
+            _cache?.Remove("Home/" + actionMethod);
 
-                //remove a single cached action output (Index action)
-                cacheManager.RemoveItem("Home", actionMethod);
-
-                //cacheManager.RemoveItem("Home", "HomePageResult");
-
-                //remove a single cached action output (page 1 of List action)
-                //cacheManager.RemoveItem("Home", "List", new { page = 1 });
-
-                //remove all cached actions outputs for List action in Home controller
-                //cacheManager.RemoveItems("Home", "List");
-
-                //remove all cached actions outputs for Home controller
-                //cacheManager.RemoveItems("Home");
-
-                //remove all cached action outputs
-                //cacheManager.RemoveItems();
-
-                Logger.Info("Donut Cache Removed for url | Home/" + actionMethod + " | at | " + DateTime.Now.ToString());
-            }
-
+            Logger.LogInformation("Donut Cache Removed for url | Home/" + actionMethod + " | at | " + DateTime.Now.ToString());
         }
 
         public void SaveClientMarketList(int userId, string selectedMarketList)
@@ -2070,8 +2049,7 @@ namespace KSM.Presentation.Repository
             }
             catch (Exception ex)
             {
-                Logger.Error("Error in sending OTP");
-                Logger.Error(ex);
+                Logger.LogError(ex, "Error in sending OTP");
                 return false;
             }
         }
@@ -2139,7 +2117,7 @@ namespace KSM.Presentation.Repository
 
                     //}
 
-                    Logger.Info("Response from SMS api saved for mobilenumber " + mobileNumber);
+                    Logger.LogInformation("Response from SMS api saved for mobilenumber " + mobileNumber);
                 }
 
                 client.Dispose();
@@ -2147,8 +2125,7 @@ namespace KSM.Presentation.Repository
             }
             catch (Exception ex)
             {
-                Logger.Error("Error in sending OTP");
-                Logger.Error(ex);
+                Logger.LogError(ex, "Error in sending OTP");
 
                 return false;
             }
@@ -2192,7 +2169,7 @@ namespace KSM.Presentation.Repository
                         otpRecord.UpdatedDate = DateTime.Now;
                         //otpRecord.IsOTPVerified = true;
                         db.SaveChanges();
-                        Logger.Info("OTP Verified for mobilenumber " + mobileNumber);
+                        Logger.LogInformation("OTP Verified for mobilenumber " + mobileNumber);
                     }
 
                 }
@@ -2200,8 +2177,7 @@ namespace KSM.Presentation.Repository
             }
             catch (Exception ex)
             {
-                Logger.Error("Error in OTP Verification");
-                Logger.Error(ex);
+                Logger.LogError(ex, "Error in OTP Verification");
             }
         }
     }

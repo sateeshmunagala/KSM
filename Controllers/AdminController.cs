@@ -2,23 +2,29 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using KSM.Presentation.Repository;
-using NLog;
 
 namespace KSM.Presentation.Controllers
 {
-    public class AdminController : Controller
+    public class AdminController : LegacyControllerBase
     {
-        private static readonly Logger Logger = NLog.LogManager.GetCurrentClassLogger();
+        private readonly ILogger<AdminController> Logger;
+        private readonly IMemoryCache _cache;
 
         private readonly UserRepository _userService;
-        public AdminController()
+        public AdminController(ILogger<AdminController> logger, ILoggerFactory loggerFactory, IMemoryCache cache)
         {
-            _userService = new UserRepository();
+            Logger = logger;
+            _cache = cache;
+            _userService = new UserRepository(loggerFactory.CreateLogger<UserRepository>(), loggerFactory, cache);
         }
 
+        [Authorize(Roles = "Admin")]
         public ActionResult Index()
         {
             var marketList = _userService.GetResultMenuList();
@@ -27,6 +33,7 @@ namespace KSM.Presentation.Controllers
             return View();
         }
 
+        [AllowAnonymous]
         public ActionResult Login()
         {
             ViewBag.Message = "Your application description page.";
@@ -35,20 +42,26 @@ namespace KSM.Presentation.Controllers
         }
 
         [HttpPost]
-        public ActionResult Login(UserModel user)
+        [AllowAnonymous]
+        public async Task<ActionResult> Login(UserModel user)
         {
             if (user != null)
             {
                 var loggedInUser = _userService.GetUser(user);
 
-                if (loggedInUser != null)
-                    Session["User"] = loggedInUser;
+                if (loggedInUser != null && loggedInUser.IsAdmin)
+                {
+                    await SignInUserAsync(loggedInUser);
+                    return RedirectToActionPermanent("Index", "Home");
+                }
 
-                return RedirectToActionPermanent("Index", "Home");
+                ViewBag.Message = "Login Failed. Administrator credentials are required.";
+                return View(user);
             }
             return View(user);
         }
 
+        [AllowAnonymous]
         public ActionResult Register()
         {
             ViewBag.Message = "Your contact page.";
@@ -57,17 +70,19 @@ namespace KSM.Presentation.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public ActionResult Register(UserModel user)
         {
             try
             {
-                var registeredUser = _userService.CreateUser(user);
+                user.IsAdmin = false;
+                user.IsClient = false;
+                user.IsUserExpert = false;
+                user.IsApproved = false;
+                _userService.CreateUser(user);
 
-                if (registeredUser != null)
-                    Session["User"] = registeredUser;
-
-                ViewBag.Message = "User Registered Successfully.";
-                return RedirectToActionPermanent("Index", "Home");
+                ViewBag.Message = "User registered successfully. Please log in.";
+                return View("Login", new UserModel());
             }
             catch (Exception)
             {
@@ -77,13 +92,12 @@ namespace KSM.Presentation.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public ActionResult RemoveCache()
         {
 
-            foreach (System.Collections.DictionaryEntry entry in HttpContext.Cache)
-            {
-                HttpContext.Cache.Remove((entry.Key).ToString());
-            }
+            // IMemoryCache cannot enumerate keys; Compact(1.0) evicts every entry (replaces the old HttpContext.Cache loop)
+            (_cache as MemoryCache)?.Compact(1.0);
 
             var indexUrl = Url.Action("Index", "Home");
             _userService.RemoveCache(indexUrl);
@@ -117,11 +131,13 @@ namespace KSM.Presentation.Controllers
         }
 
         [HttpPost]
-        public ContentResult SaveClientMarketList(string selectedMarketList, int clientUserId)
+        [Authorize(Roles = "Admin")]
+        [ValidateJsonRequest]
+        public ContentResult SaveClientMarketList([FromBody] ClientMarketsRequest request)
         {
             try
             {
-                _userService.SaveClientMarketList(clientUserId, selectedMarketList);
+                _userService.SaveClientMarketList(request.ClientUserId, request.SelectedMarketList);
             }
             catch (Exception ex)
             {
@@ -133,14 +149,16 @@ namespace KSM.Presentation.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         // this method is meant for changing the user password but the name says username .
         // Do not get confused.
         // THis method name is to prevent user to see html code and identify method    
-        public ContentResult SaveNewUserName(int userId, string newUserName)
+        [ValidateJsonRequest]
+        public ContentResult SaveNewUserName([FromBody] UserPasswordRequest request)
         {
             try
             {
-                _userService.UpdateUserPassword(userId, newUserName);
+                _userService.UpdateUserPassword(request.UserId, request.NewUserName);
             }
             catch (Exception ex)
             {
@@ -152,11 +170,13 @@ namespace KSM.Presentation.Controllers
         }
 
         [HttpPost]
-        public ContentResult DeleteMarket(int marketId)
+        [Authorize(Roles = "Admin")]
+        [ValidateJsonRequest]
+        public ContentResult DeleteMarket([FromBody] MarketIdRequest request)
         {
             try
             {
-                _userService.DeleteMarket(marketId);
+                _userService.DeleteMarket(request.MarketId);
             }
             catch (Exception ex)
             {
@@ -167,6 +187,7 @@ namespace KSM.Presentation.Controllers
             return Content("success");
         }
  
+        [Authorize(Roles = "Admin")]
         public ActionResult ApproveClient(int userId = 0)
         {
             var imageUrl = _userService.GetUserByUserid(userId);

@@ -69,7 +69,7 @@
 
     <div align="center">
         @{
-            Html.RenderAction("RecordMenuPartial", "Home", new { id = ViewBag.MenuId, ispanel = true });
+            Write(await Component.InvokeAsync("StaticChart", new { folder = "Static", id = (int)ViewBag.MenuId, isPanel = true }));
         }
         <table class='records'>
 

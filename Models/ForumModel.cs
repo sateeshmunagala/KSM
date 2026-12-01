@@ -2,8 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
 
 namespace KSM.Presentation.Models
 {
@@ -13,7 +11,6 @@ namespace KSM.Presentation.Models
         public int FromUserId { get; set; }
         public string UserName { get; set; }
         public string UserImageUrl { get; set; }
-        [AllowHtml]
         public string Subject { get; set; }
         public int ForumId { get; set; }
         public int LastpostId { get; set; }
