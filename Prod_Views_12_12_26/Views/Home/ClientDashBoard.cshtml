@@ -1,0 +1,675 @@
+﻿
+@model List<KSM.Presentation.Models.UserModel>
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>AdminDashBoard</title>
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap-theme.css" rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2019.3.1023/styles/kendo.common.min.css" />
+    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2019.3.1023/styles/kendo.blueopal.min.css" />
+    <script src="https://kendo.cdn.telerik.com/2019.3.1023/js/jquery.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2019.3.1023/js/kendo.all.min.js"></script>
+    @*<script src="https://kendo.cdn.telerik.com/2019.3.1023/js/kendo.ui.core.min.js"></script>*@
+
+    <script>
+        if (typeof kendo == "undefined") {
+            console.log('Kendo is not supported');
+        }
+    </script>
+</head>
+
+<body>
+
+    <div id="window"></div>
+
+    <div>
+        <script>
+                $(document).ready(function () {
+                   
+                });
+        </script>
+    </div>
+
+    <div id="example" style="margin-left:20px;margin-right:20px;margin-top:50px;">
+        <div class="demo-section k-content">
+            <div id="tabstrip">
+                <ul>
+                    <li class="k-state-active">
+                        Result Menu
+                    </li>
+                    <li>
+                        Jodi & Panel Charts
+                    </li>
+                </ul>
+
+                <div>
+                    <span class="sunny">&nbsp;</span>
+                    <form class="form-horizontal" style="width:300px;margin-left:20px;margin-top:20px;">
+                        @Html.Hidden("MenuResultDetailId")
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">Result Menu : </label>
+                            @Html.DropDownList("resultMenulist", (IEnumerable<SelectListItem>)ViewBag.MenuList, new { id = "MenuId", @class = "k-textbox" })
+                        </div>
+                        <div class="form-group">
+                            <label for="OpenOne">Open One</label>
+                            @Html.TextBox("OpenOne", null, new { id = "txtOpenOne", @class = "k-textbox" })
+                        </div>
+                        <div class="form-group">
+                            <label for="OpenTwo">Open Two</label>
+                            @Html.TextBox("OpenTwo", null, new { id = "txtOpenTwo", @class = "k-textbox" })
+                        </div>
+                        <div class="form-group">
+                            <label for="CloseOne">Close One</label>
+                            @Html.TextBox("CloseOne", null, new { id = "txtCloseOne", @class = "k-textbox" })
+                        </div>
+                        <div class="form-group">
+                            <label for="CloseTwo">CloseTwo</label>
+                            @Html.TextBox("CloseTwo", null, new { id = "txtCloseTwo", @class = "k-textbox" })
+                        </div>
+                        @*<input type="button" class="k-button" value="Update" id="updateResultMenuItem" onclick="UpdateResultMenu('update')" />*@
+                        <input type="button" class="k-button" value="Save Result" id="chartsRedColor" onclick="UpdateResultMenu('new')" />
+                    </form>
+                </div>
+
+                @*<div class="row">
+                    <form class="form-horizontal" style="width:300px;margin-left:20px;margin-top:20px;">
+                        @Html.Hidden("MenuResultChartId")
+                        <div class="form-group row">
+                            <label class="col-form-label" for="games">Game : </label>
+                            <input id="games" style="" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label for="CloseTwo">Select Date</label>
+                            <input id="chartDatePicker" title="chartDatePicker" class="form-control" />
+                        </div>
+                        <div class="form-group row">
+                            <label for="OpenOne" class="col-form-label">Open Patty : </label>
+                            @Html.TextBox("txtOpenPatty", null, new { id = "txtOpenPatty", @class = "k-textbox" })
+                        </div>
+                        <div class="form-group">
+                            <label for="CloseOne">Close Patty : </label>
+                            @Html.TextBox("txtClosePatty", null, new { id = "txtClosePatty", @class = " k-textbox" })
+                        </div>
+                        <div class="form-group">
+                            <label for="OpenTwo">Jodi : </label>
+                            @Html.TextBox("txtJodi", null, new { id = "txtJodi", @class = "k-textbox" })
+                        </div>
+                        <input type="button" class="k-button" value="Save Chart Data" id="updateCharts" onclick="UpdateResultMenu()" />
+                    </form>
+                </div>*@
+
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
+
+<script>
+    $(document).ready(function () {
+
+        $("#MenuId").kendoDropDownList({
+            change: onChange
+        });
+
+         $("#FreeGameMenuId").kendoDropDownList({
+            change: onFreeGameMenuChange
+        });
+
+        function onChange() {
+            var value = $("#MenuId").val();
+            getMenuResultDetail(value);
+        };
+
+        function onFreeGameMenuChange() {
+            var value = $("#FreeGameMenuId").val();
+            getFreeGameMenu(value);
+        };
+
+        $("#games").kendoDropDownList({
+                dataTextField: "Text",
+                dataValueField: "Value",
+                dataSource: {
+                    transport: {
+                        read: {
+                            dataType: "json",
+                            url: "@Url.Action("GetGameList", "Home")",
+                        }
+                    }
+                }
+        });
+
+        $("#chartDatePicker").kendoDatePicker({
+            format: "dd-MM-yyyy"
+            //dateInput: false
+        });
+
+        $("#txtOpenPutty").kendoNumericTextBox({
+            spinners: false,
+            format: "#",
+            decimals: 0
+        });
+
+        //$("#txtJodi").kendoNumericTextBox({
+        //    spinners: false,
+        //    format: "#",
+        //    decimals: 0
+        //});
+
+        $("#txtClosePutty").kendoNumericTextBox({
+            spinners: false,
+            format: "#",
+            decimals: 0
+        });
+
+    });
+
+    function getMenuResultDetail(id) {
+         console.log(id);
+        $.ajax({
+            url: '@Url.Action("GetMenuResultDetailByMenuResultId","Home")'+ "/"+id,
+            type: 'POST',
+            dataType: "json",
+            data: id,
+            cache: false,
+            contentType: "application/json; charset=utf-8",
+            success: function (result) {
+
+                $("#txtOpenOne").val(result.OpenOne);
+                $("#txtOpenTwo").val(result.OpenTwo);
+                $("#txtCloseOne").val(result.CloseOne);
+                $("#txtCloseTwo").val(result.CloseTwo);
+                $("#MenuResultDetailId").val(result.Id);
+
+                },
+                error: function (result) {
+                    alert("Error while inserting data");
+                    //console.log(result);
+                }
+            });
+    };
+
+    function blockUser(id) {
+        //console.log(id);
+        $.ajax({
+            url: '@Url.Action("BlockUser","Home")'+ "/"+ id,
+            type: 'POST',
+            //dataType: "json",
+            data: id,
+            cache: false,
+            //contentType: "application/json; charset=utf-8",
+            success: function (result) {
+                var grid = $("#grid").data("kendoGrid");
+                grid.refresh();
+                grid.dataSource.read();
+                alert(result);
+                },
+                error: function (result) {
+                   alert(result);
+                }
+            });
+    };
+
+
+    function unblockUser(id) {
+        //console.log(id);
+        $.ajax({
+            url: '@Url.Action("UnBlockUser","Home")'+ "/"+ id,
+            type: 'POST',
+            //dataType: "json",
+            data: id,
+            cache: false,
+            //contentType: "application/json; charset=utf-8",
+            success: function (result) {
+                var grid = $("#grid").data("kendoGrid");
+                grid.refresh();
+                alert(result);
+                },
+                error: function (result) {
+                   alert(result);
+                }
+            });
+    };
+
+    function approveUser(id) {
+        //console.log(id);
+        $.ajax({
+            url: '@Url.Action("ApproveUser", "Home")'+ "/"+ id,
+            type: 'POST',
+            //dataType: "json",
+            data: id,
+            cache: false,
+            //contentType: "application/json; charset=utf-8",
+            success: function (result) {
+                var grid = $("#grid").data("kendoGrid");
+                grid.refresh();
+                grid.dataSource.read();
+                alert(result);
+                },
+                error: function (result) {
+                   alert(result);
+                }
+            });
+    };
+
+    function PromoteUserToExpertForum(id) {
+        //console.log(id);
+        $.ajax({
+            url: '@Url.Action("PromoteUserToExpertForum", "Home")'+ "/"+ id,
+            type: 'POST',
+            data: id,
+            cache: false,
+            success: function (result) {
+                var grid = $("#grid").data("kendoGrid");
+                grid.refresh();
+                grid.dataSource.read();
+                alert(result);
+                },
+                error: function (result) {
+                   alert(result);
+                }
+            });
+    };
+
+    function editUser(id) {
+
+        var myWindow = $("#window");
+
+        myWindow.kendoWindow({
+            width: "500px",
+            height: '200px',
+            actions: ["Maximize", "Close"],
+            title: "Edit User",
+            modal: true,
+            resizable: false,
+            visible: false,
+            content: {
+                    url: "/Home/EditUser/" ,
+                    data: { userId: id }
+                    }
+        });
+
+        var popup = $("#window").data('kendoWindow');
+        popup.open();
+        popup.center();
+    };
+
+    //PromoteUserToExpertForum
+
+    function myOpenEventHandler(e) {
+    var confirm =   window.confirm('Do you want to edit this record?');
+    if(!confirm){
+      e.preventDefault()
+    }
+    }
+
+    function activateEventHandler(e) {
+        //alert('Activate Event Fired');
+    }
+
+</script>
+
+<script>
+
+    function UpdateResultMenu(operation) {
+
+        var data =
+        {
+            OpenOne: $("#txtOpenOne").val(),
+            OpenTwo: $("#txtOpenTwo").val(),
+            CloseOne: $("#txtCloseOne").val(),
+            CloseTwo: $("#txtCloseTwo").val(),
+            MenuId: $("#MenuId").val(),
+            Id: $("#MenuResultDetailId").val(),
+            PostGameResultInForums: false,
+            operation: operation
+        };
+
+        //var data =
+        //{
+        //    MenuId: $("#games").val(),
+        //    OpenPatty: $("#txtOpenPatty").val(),
+        //    Jodi: $("#txtJodi").val(),
+        //    ClosePatty: $("#txtClosePatty").val(),
+        //    PostGameResultInForums: true,
+        //    operation: operation
+        //};
+
+        //console.log(data);
+
+        $.ajax({
+            url:'@Url.Action("SaveResultMenu","Home")',
+            type: 'POST',
+            data: JSON.stringify({ resultMenuModel: data}),
+            dataType: "text",
+            cache: false,
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                var json = JSON.parse(response);
+                if (json.menuResultDeailId > 0) {
+                    console.log(json.menuResultDeailId);
+                    $("#MenuResultDetailId").val(json.menuResultDeailId);
+                }
+                 alert(json["message"]);
+                },
+            error: function (response) {
+                 var json = JSON.parse(response);
+                 alert(json["message"]);
+                }
+            });
+    }
+
+    function getFreeGameMenu(id) {
+         console.log(id);
+        $.ajax({
+            url: '@Url.Action("GetFreeGameMenuByMenuId","Home")'+ "/"+id,
+            type: 'POST',
+            dataType: "json",
+            data: id,
+            cache: false,
+            contentType: "application/json; charset=utf-8",
+            success: function (result) {
+                console.log(result);
+                $("#txtOpenFreeGame").val(result.Open);
+                $("#txtJodiFreeGame").val(result.Jodi);
+                $("#txtPannaFreeGame").val(result.Panna);
+                $("#datepicker").data("kendoDatePicker").value(result.FreeGameMenuDate);
+                //$("#datepicker").val(result.FreeGameMenuDate);
+                },
+                error: function (result) {
+                    alert("Error while inserting data");
+                    //console.log(result);
+                }
+            });
+    };
+
+    function SaveFreeGameMenu() {
+
+        var data =
+        {
+            Open: $("#txtOpenFreeGame").val(),
+            Jodi: $("#txtJodiFreeGame").val(),
+            Panna: $("#txtPannaFreeGame").val(),
+            MenuId: $("#FreeGameMenuId").val(),
+            //Id:$("#MenuResultDetailId").val(),
+            FreeGameMenuDate:$("#datepicker").val()
+
+        }
+        //console.log(data);
+
+        $.ajax({
+            url:'@Url.Action("SaveFreeGameMenu","Home")',
+            type: 'POST',
+            data: JSON.stringify({ menuModel: data}),
+            dataType: "json",
+            cache: false,
+            contentType: "application/json; charset=utf-8",
+            success: function (result) {
+                alert(result.message);
+                },
+            error: function (result) {
+                console.log(result);
+                alert(result.message);
+                }
+            });
+    }
+
+</script>
+
+<script>
+    $(document).ready(function () {
+
+        $("#datepicker").kendoDatePicker(
+            {
+                // defines the start view
+                //start: "year",
+
+                // defines when the calendar should return date
+                //depth: "year",
+
+                // display month and year in the input
+                format: "dd-MM-yyyy",
+
+                // specifies that DateInput is used for masking the input element
+                //dateInput: true
+            }
+        );
+
+        $("#tabstrip").kendoTabStrip({
+            animation: {
+                open: {
+                    effects: "fadeIn"
+                }
+            }
+        });
+    });
+</script>
+
+<script>
+
+    function DeleteChatHistory(Id) {
+
+        var confirm = window.confirm('Do you want to delete the whole chat history? This can not be undone.');
+
+        if(!confirm){
+            e.preventDefault();
+        }
+
+        $.ajax({
+            url: '@Url.Action("DeleteChatHistory","Home")',
+            type: 'POST',
+            dataType: "json",
+            data: JSON.stringify({ Id: Id }),
+            cache: false,
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                var json = JSON.parse(response);
+                alert(json);
+                //window.location.reload(true);
+            },
+            error: function (response) {
+                var json = JSON.parse(response);
+                alert(json);
+            }
+        });
+    }
+</script>
+
+<script>
+
+    function SaveChartData() {
+
+        var data =
+        {
+            GameId: $("#games").val(),
+            OpenPatty: $("#txtOpenPatty").val(),
+            Jodi: $("#txtJodi").val(),
+            ClosePatty: $("#txtClosePatty").val(),
+            GameDate: $("#chartDatePicker").val(),
+        };
+
+        console.log(data); //SaveResultMenu
+
+        $.ajax({
+            url: '@Url.Action("SaveChartInfo", "Home")',
+            type: 'POST',
+            data: JSON.stringify({ gameModel: data}),
+            dataType: "json",
+            cache: false,
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                console.log(response);
+                kendo.alert(response.message);
+
+                //reset feilds
+                $("#txtOpenPatty").val("");
+                $("#txtClosePatty").val("");
+                //$("#txtJodi").data("kendoNumericTextBox").value("");
+                $("#txtJodi").val("");
+                $("#txtOpenPatty").focus();
+
+                },
+            error: function (response) {
+                console.log(response);
+                kendo.alert(response.message);
+                }
+            });
+
+        @*$.ajax({
+            url:'@Url.Action("SaveChartInfo","Home")',
+            type: 'POST',
+            data: JSON.stringify({ gameModel: data}),
+            dataType: "json",
+            cache: false,
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                console.log(response);
+                kendo.alert(response.message);
+                },
+            error: function (response) {
+                console.log(response);
+                kendo.alert(response.message);
+                }
+            });*@
+    }
+
+    function CreateNewMarket() {
+
+        var data =
+        {
+            MarketName: $("#txtMarketName").val(),
+            PanelDisplayName: $("#txtPanelDisplayName").val()
+        };
+
+        console.log(data);
+
+        $.ajax({
+            url: '@Url.Action("CreateNewMarket", "Home")',
+            type: 'POST',
+            data: JSON.stringify({ gameModel: data}),
+            dataType: "json",
+            cache: false,
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                console.log(response);
+                kendo.alert(response.message);
+                },
+            error: function (response) {
+                console.log(response);
+                kendo.alert(response.message);
+                }
+            });
+    }
+
+</script>
+
+@*Events Binding*@
+<script>
+
+    $(document).ready(function () {
+
+        $("#txtOpenPatty").keyup(function () {
+
+            var openpanna = $(this).val();
+
+            if (openpanna.length < 3) {
+                return;
+            }
+
+            var res = openpanna.split("");
+
+            if (res.length != 3) {
+                alert('Enter only 3 digits')
+                return;
+            }
+
+            var first = res[0];
+            var second = res[1];
+            var thrid = res[2];
+
+            var sum = 0;
+            res.forEach(function (num) { sum += parseInt(num) || 0; });
+
+            if (sum.toString().length > 1) {
+                console.log('2 digits found');
+
+                //take last digit
+                var jodiFirstChar = sum.toString().charAt(1);
+                //$("#txtJodi").data("kendoNumericTextBox").value(jodiFirstChar)
+                $("#txtJodi").val(jodiFirstChar);
+            }
+            else {
+                var jodiFirstChar = sum.toString();
+                //$("#txtJodi").data("kendoNumericTextBox").value(jodiFirstChar)
+                $("#txtJodi").val(jodiFirstChar);
+            }
+
+            console.log(sum);
+            console.log(res);
+            console.log('OpenFreeGame focus out fired');
+
+        });
+
+        //$("#txtJodi").keyup(function () {
+        //    console.log('JodiFreeGame focus out fired');
+        //});
+
+        $("#txtClosePatty").keyup(function () {
+
+            debugger;
+            var closepanna = $(this).val();
+
+            if (closepanna.length < 3) {
+                return;
+            }
+
+            var closepannaResult = closepanna.split("");
+
+            if (closepannaResult.length != 3) {
+                alert('Enter only 3 digits')
+                return;
+            }
+
+            var first = closepannaResult[0];
+            var second = closepannaResult[1];
+            var thrid = closepannaResult[2];
+
+            var closePannaTotal = 0;
+            closepannaResult.forEach(function (num) { closePannaTotal += parseInt(num) || 0; });
+
+            if (closePannaTotal.toString().length > 1) {
+                console.log('2 digits found');
+
+                //take last digit
+                var jodiSecondChar = closePannaTotal.toString().charAt(1);
+                var jodiPreviousValue = $("#txtJodi").val();
+                var jodiNewValue = jodiPreviousValue + jodiSecondChar;
+
+                //$("#txtJodi").data("kendoNumericTextBox").value(jodiNewValue)
+                $("#txtJodi").val(jodiNewValue);
+            }
+            else {
+                var jodiSecondChar = closePannaTotal.toString();
+
+                var jodiPreviousValue = $("#txtJodi").val();
+                var jodiNewValue = jodiPreviousValue + jodiSecondChar;
+                //$("#txtJodi").data("kendoNumericTextBox").value(jodiNewValue)
+                $("#txtJodi").val(jodiNewValue);
+            }
+
+            console.log('txtClosePatty focus out fired');
+
+        });
+
+    });
+
+</script>

@@ -1,0 +1,332 @@
+﻿@{
+    Layout = null;
+}
+
+@model KSM.Presentation.Models.UserModel
+
+<!DOCTYPE html>
+<html>
+<!-- Build Dated - Sat, 06 Jun 2020 07:54:03 GMT -->
+<!-- Suppot us -->
+<head>
+    <title>Register -  Registration</title>
+</head>
+
+<meta name="keywords" content="Register,Registration ">
+<meta name="description" content="Here, You can register with username and password and View all Matka Game results." />
+
+<style type="text/css">
+    body {
+        margin: auto;
+        height: auto;
+        font-family: comic sans ms, sans-serif;
+    }
+
+    h1, h2, h3, h4 {
+        color: #7D0552;
+        font-size: 20px;
+    }
+
+    body {
+        max-width: 100%
+    }
+
+    .float-right, .float-left {
+        display: none;
+    }
+
+    body {
+        max-width: 50%;
+    }
+
+    .nopc, .brown {
+        display: none;
+    }
+
+    body {
+        margin: auto;
+        max-width: 100%;
+        font-family: times,serif;
+        font-size: 16px;
+        text-align: justify;
+        height: auto;
+    }
+
+    .black, .footer, .footer2, .noprint, .float-right, .float-left {
+        display: none;
+    }
+
+    h1, h2, h3, h4 {
+        color: orange;
+        font-size: 18px;
+    }
+
+    body {
+        margin: auto;
+        font-family: comic sans ms;
+        max-width: 70%;
+        height: auto;
+    }
+
+    .nopc {
+        display: none;
+    }
+
+    h1, h2, h3, h4 {
+        color: #7D0552;
+        font-size: 22px;
+    }
+
+    .cyberindia {
+        box-shadow: 10px 5px 7px -2px #878988, -10px 5px 7px -2px #878988;
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+        a:visited {
+            color: #6086B1;
+        }
+
+        a:hover {
+            color: #ff0000;
+        }
+
+    input, textarea, select {
+        background-color: #fad2d2;
+        color: #0000ff;
+        border: 1px solid #0000ff;
+    }
+
+    .black {
+        font-size: 22px;
+        background: #db4f4f;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+    }
+
+    .phdr2 {
+        font-weight: bold;
+        border-bottom: 1px solid #cdcdcd;
+        background: #afffaf repeat-x 50% top;
+        padding: 3px;
+    }
+
+        .phdr2 span {
+            color: #89b100;
+            position: relative;
+            top: 3px;
+            border: 1px solid #d3d2d2;
+            background: #fff;
+            padding: 3px;
+        }
+
+    .picture:hover {
+        font-size: 18px;
+        color: #ffffff;
+        font-weight: bold;
+        background-color: #000000;
+        margin-left: 10%;
+        margin-right: 10%;
+        width: auto;
+    }
+
+    .picture {
+        border: 1px solid #CCCCCC;
+        color: #000000;
+    }
+
+    .tmn {
+        background-color: #0084b5;
+        color: #ffffff;
+        border-radius: 10px;
+    }
+
+    .download {
+        border-left: 4px solid #d54fd5;
+        background-color: #f4d2f4;
+    }
+
+    .download2 {
+        border-left: 4px solid #ff2600;
+    }
+
+    .download3 {
+        border-left: 4px solid #F3BB0B;
+        background-color: #eeeeee;
+    }
+
+    .bpri {
+        margin-right: 5px;
+        margin-left: 5px;
+        border: 1px solid #95d8fa;
+        background: #d4ecff;
+        margin-bottom: 5px;
+        border-radius: 4px;
+    }
+
+    .opri {
+        margin-right: 5px;
+        margin-left: 5px;
+        border: 1px solid #face95;
+        background: #ffefd4;
+        margin-bottom: 5px;
+        border-radius: 4px;
+    }
+
+    .gpri {
+        margin-right: 5px;
+        margin-left: 5px;
+        border: 1px solid #c5e76c;
+        background: #ebf8c9;
+        margin-bottom: 5px;
+        border-radius: 4px;
+    }
+
+    .rpri {
+        margin-right: 5px;
+        margin-left: 5px;
+        border: 1px solid #ffcfcf;
+        background: #ffeeee;
+        margin-bottom: 5px;
+        border-radius: 4px;
+    }
+
+    .frame {
+        border: solid 1px #ccc;
+    }
+
+    .update {
+        margin-bottom: 5px;
+    }
+
+    .grey {
+        color: #333333;
+        background: #f4f4f4;
+        border: 1px solid #ccc;
+        margin-bottom: 5px;
+    }
+
+    .yellow {
+        color: #333333;
+        background: #ffffcc;
+        border: 1px solid #ccc;
+        margin-bottom: 5px;
+    }
+
+    .float-left {
+        position: fixed;
+        top: 20px;
+        left: 0;
+        z-index: -9999;
+    }
+
+    .float-right {
+        position: fixed;
+        top: 0px;
+        right: 0;
+        z-index: -9999;
+    }
+
+    .footer2 {
+        border: 1px #009f00 solid;
+        background: #009f84;
+    }
+
+    .footer {
+        border: 1px #ff0000 solid;
+        background: #770000;
+    }
+
+    body {
+        margin: auto;
+        max-width: 100%;
+        height: auto;
+    }
+
+    .float-right, .float-left {
+        display: none;
+    }
+
+    h1, h2, h3, h4 {
+        color: green;
+    }
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-158728677-1"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'UA-158728677-1');
+</script>
+<script data-ad-client="ca-pub-4180409318866965" async src="../pagead2.googlesyndication.com/pagead/js/f.txt"></script>
+
+<body class="cyberindia">
+    <div align="center">
+        <div align="center">
+            <div class="black">
+                <span style="color:#ffffff;">
+                    <font size="5">
+                        <b>
+                            KAPILSATTAMATKA.IN
+                        </b>
+                    </font>
+                </span>
+            </div>
+        </div>
+    </div>
+    <div align="center">
+        <div align="center">
+            <div><span style="color:#ffffff;"><font size="5"><b><h1 style='display: inline'>New User Register Here</h1></b></font>  </span></div>
+        </div>
+    </div>
+    <center>
+        <table class="maintable" border="1">
+            <tr class="KKKK1">
+                <td>
+                    <center>
+                        <form method="post" action="~/Home/Register">
+                            <table border="0">
+                                <tr class="KKKK1">
+                                    <td colspan='2'>
+                                        <div style='color:red'></div>
+                                    </td>
+                                </tr>
+                                <tr class="KKKK1">
+
+                                    <td>
+
+
+                                        Type Username Here*:
+                                    </td>
+                                    <td><input type="text" name="UserName" value="@Model.UserName" size="15" required></td>
+                                </tr>
+                                <tr class="KKKK1">
+                                    <td>
+                                        Type Mobile Number Here*:
+                                    </td>
+                                    <td><input type="text" maxlength="10" name="MobileNumber" value="@Model.MobileNumber" size="15" required></td>
+                                </tr>
+                                <tr class="KKKK1"><td>Type Password Here*:</td><td><input type="password" name="Password" size="15" value="@Model.Password" required></td></tr>
+                                <tr class="KKKK1"><td>Retype password*:</td><td><input type="password" name="ReTypePassword" size="15" value="@Model.ReTypePassword" required><br></td></tr>
+                                <tr class="KKKK1"><td></td><td><input type="submit" name="submit" value="submit">
+                            </table>
+                        </form>
+
+                    </center>
+                </td>
+            </tr>
+            <tr class="forumrow">
+                <td></td>
+                <td>
+                    <a href="/Home/Login">
+                        <font size="5">Back to Login</font>
+                    </a>
+                </td>
+            </tr>
+        </table><br>
+    </center>
+</body>
+</html>
