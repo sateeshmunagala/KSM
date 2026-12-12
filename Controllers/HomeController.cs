@@ -1114,6 +1114,7 @@ namespace KSM.Presentation.Controllers
             //return View(menuList);
         }
 
+        [NonAction]
         public ActionResult RecordMenuPartial(int id = 1, bool isPanel = false)
         {
             try
@@ -1160,6 +1161,7 @@ namespace KSM.Presentation.Controllers
             }
         }
 
+        [NonAction]
         public ActionResult MarketChartPartial(int id = 0, bool isPanel = false)
         {
             try
@@ -1221,7 +1223,8 @@ namespace KSM.Presentation.Controllers
 
         public ActionResult RecordMenuPanel()
         {
-            return View();
+            // Legacy page: its view was removed (it already failed in the .NET Framework site); RecordMenuPanel1 is the live page.
+            return NotFound();
         }
 
         public ActionResult TrickZone(int pageNo = 0, string searchString = "")
