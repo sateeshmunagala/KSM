@@ -24,8 +24,12 @@ var culture = new CultureInfo("en-AU");
 CultureInfo.DefaultThreadCurrentCulture = culture;
 CultureInfo.DefaultThreadCurrentUICulture = culture;
 
+// Runtime compilation lets .cshtml files edited on the server (e.g. via Plesk) take effect without a rebuild.
+#pragma warning disable ASPDEPR003
 builder.Services.AddControllersWithViews()
-    .AddNewtonsoftJson(o => o.SerializerSettings.ContractResolver = new Newtonsoft.Json.Serialization.DefaultContractResolver());
+    .AddNewtonsoftJson(o => o.SerializerSettings.ContractResolver = new Newtonsoft.Json.Serialization.DefaultContractResolver())
+    .AddRazorRuntimeCompilation();
+#pragma warning restore ASPDEPR003
 builder.Services.AddMemoryCache();
 builder.Services.AddOutputCache(o =>
 {

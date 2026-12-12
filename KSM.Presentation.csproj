@@ -3,6 +3,7 @@
   <PropertyGroup>
 	<TargetFramework>net10.0</TargetFramework>
 	<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+	<CopyRazorGenerateFilesToPublishDirectory>true</CopyRazorGenerateFilesToPublishDirectory>
 	<Nullable>disable</Nullable>
 	<ImplicitUsings>disable</ImplicitUsings>
 	<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
@@ -28,7 +29,7 @@
   </ItemGroup>
 
   <ItemGroup>
-	<Content Include="Views\**\*.cshtml" />
+	<Content Include="Views\**\*.cshtml" CopyToPublishDirectory="PreserveNewest" />
 	<Content Include="wwwroot\**\*" CopyToPublishDirectory="PreserveNewest" />
 	<Content Include="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
 	<Content Include="NLog.config" CopyToOutputDirectory="PreserveNewest" />
@@ -39,6 +40,7 @@
 	<PackageReference Include="HtmlAgilityPack" Version="1.11.33" />
 	<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
 	<PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.16" />
+	<PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="10.0.16" />
 	<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 	<PackageReference Include="NLog" Version="5.3.4" />
 	<PackageReference Include="NLog.Web.AspNetCore" Version="5.3.14" />
