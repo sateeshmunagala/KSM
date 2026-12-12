@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace KSM.Presentation.Models
 {
@@ -13,12 +14,19 @@ namespace KSM.Presentation.Models
         public static IConfiguration Configuration { get; private set; }
         public static IMemoryCache Cache { get; private set; }
         public static IWebHostEnvironment Environment { get; private set; }
+        public static IOutputCacheStore OutputCacheStore { get; private set; }
 
-        public static void Initialize(IConfiguration configuration, IMemoryCache cache, IWebHostEnvironment environment)
+        public static void Initialize(IConfiguration configuration, IMemoryCache cache, IWebHostEnvironment environment, IOutputCacheStore outputCacheStore = null)
         {
             Configuration = configuration;
             Cache = cache;
             Environment = environment;
+            OutputCacheStore = outputCacheStore;
+        }
+
+        public static void EvictOutputCache(string tag)
+        {
+            OutputCacheStore?.EvictByTagAsync(tag, default).AsTask().GetAwaiter().GetResult();
         }
 
         public static string Setting(string key) => Configuration?["AppSettings:" + key];

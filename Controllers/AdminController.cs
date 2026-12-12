@@ -75,14 +75,14 @@ namespace KSM.Presentation.Controllers
         {
             try
             {
-                user.IsAdmin = false;
-                user.IsClient = false;
-                user.IsUserExpert = false;
-                user.IsApproved = false;
-                _userService.CreateUser(user);
-
-                ViewBag.Message = "User registered successfully. Please log in.";
-                return View("Login", new UserModel());
+                var registeredUser = _userService.CreateUser(AsNewlyRegisteredUser(user));
+                if (registeredUser != null)
+                {
+                    registeredUser.IsApproved = Convert.ToBoolean(AppConfig.Setting("GuessingForumAutoApproveRegisteredUsersFlag"));
+                    HttpContext.Session.SetUser(registeredUser);
+                }
+                ViewBag.Message = "User Registered Successfully.";
+                return RedirectToActionPermanent("Index", "Home");
             }
             catch (Exception)
             {

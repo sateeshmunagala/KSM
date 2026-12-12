@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -44,7 +45,8 @@ namespace KSM.Presentation.Controllers
 
 #if (!DEBUG)
         //cache the home page for every 3 hours unless there is a result update
-        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
+        [OutputCache(Duration = 3600, PolicyName = LegacyOutputCachePolicy.Name)]
+        [ResponseCache(Location = ResponseCacheLocation.None)]
 #endif
         public ActionResult Index()
         {
@@ -67,7 +69,8 @@ namespace KSM.Presentation.Controllers
             return View();
         }
 
-        [ResponseCache(Duration = 1800, Location = ResponseCacheLocation.Any)]
+        [OutputCache(Duration = 1800, PolicyName = LegacyOutputCachePolicy.Name)]
+        [ResponseCache(Location = ResponseCacheLocation.None)]
         public ActionResult HomePageResult()
         {
             //https://www.devtrends.co.uk/blog/donut-output-caching-in-asp.net-mvc-3
@@ -84,7 +87,8 @@ namespace KSM.Presentation.Controllers
 
         //This method is for Guessing Forum
         //cache the Guessing Forum page for every 5 minutes unless there is a result/post create/update
-        [ResponseCache(Duration = 5, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "*" })]
+        [OutputCache(Duration = 5, PolicyName = LegacyOutputCachePolicy.Name)]
+        [ResponseCache(Location = ResponseCacheLocation.None)]
         public ActionResult Forum(IFormCollection form,  int pageNo = 0, int userid = 0, string searchString = "", int myUserId = 0, bool showoriginal = false, int selectedMarketId = 0, int id = 0)
         {
             //var recordsPerPage = 25;
@@ -244,7 +248,8 @@ namespace KSM.Presentation.Controllers
 
         //This method is for Chatting Forum
         //cache the Chatting Forum page for every 5 minutes unless there is a result update
-        [ResponseCache(Duration = 5, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "*" })]
+        [OutputCache(Duration = 5, PolicyName = LegacyOutputCachePolicy.Name)]
+        [ResponseCache(Location = ResponseCacheLocation.None)]
         public ActionResult ForumChatting(int pageNo = 0, int userid = 0, string searchString = "", int myUserId = 0, bool showoriginal = false, int id = 0)
         {
             //var recordsPerPage = 25;
@@ -303,7 +308,8 @@ namespace KSM.Presentation.Controllers
         }
 
         //cache the Login page for ever
-        [ResponseCache(Duration = int.MaxValue, Location = ResponseCacheLocation.Any)]
+        [OutputCache(Duration = int.MaxValue, PolicyName = LegacyOutputCachePolicy.Name)]
+        [ResponseCache(Location = ResponseCacheLocation.None)]
         [OverrideActionFiltersAttribute]
         public ActionResult Login()
         {
@@ -331,7 +337,7 @@ namespace KSM.Presentation.Controllers
                 {
                     Logger.Info("User Logged in with username: " + loggedInUser.UserName);
 
-                    await SignInUserAsync(loggedInUser);
+                    await SignInUserAsync(loggedInUser, setLegacyCookie: true);
 
                     if (loggedInUser.UserName.ToLower().Contains("sateesh"))
                     {
@@ -404,10 +410,14 @@ namespace KSM.Presentation.Controllers
 
                 //new change - disable auto approve
                 user.IsApproved = false;
-                _userService.CreateUser(user);
-
-                ViewBag.Message = "User registered successfully. Please log in.";
-                return View("Login", new UserModel());
+                var registeredUser = _userService.CreateUser(AsNewlyRegisteredUser(user));
+                //enhancement -- Auto Login user by setting auth cookie
+                //disable auto login as per Aman on 25th SEP-2024 (session only, no persistent cookie)
+                if (registeredUser != null)
+                    HttpContext.Session.SetUser(registeredUser);
+                ViewBag.Message = "User Registered Successfully.";
+                // re direct to guessing forum for approved users
+                return RedirectToActionPermanent("Forum", "Home");
                 //return RedirectToActionPermanent("Index", "Home");
             }
             catch (Exception ex)
@@ -428,7 +438,7 @@ namespace KSM.Presentation.Controllers
         }
 
         //[Route("satta-matka-admin")]
-        [Authorize(Roles = "Admin")]
+        // Access is checked in the action (same as master) so non-admins get master's Error view.
         public ActionResult SattaMatkaDashBoard()
         {
             Logger.Info("SattaMatkaDashBoard method called..");
@@ -487,7 +497,6 @@ namespace KSM.Presentation.Controllers
             return View("AdminDashBoard", userList);
         }
 
-        [Authorize(Roles = "Client")]
         public ActionResult ClientDashBoard()
         {
             var loggedInUser = HttpContext.Session.GetUser();
@@ -509,8 +518,9 @@ namespace KSM.Presentation.Controllers
 
             var clientMarketsString = _userService.GetClientMarketListByUserid(loggedInUser.UserId);
 
-            if (clientMarketsString == null)
+            if (string.IsNullOrWhiteSpace(clientMarketsString))
             {
+                ViewBag.MenuList = new List<SelectListItem> { new SelectListItem() { Text = "--SELECT--", Value = "0", Selected = true } };
                 return View(userList);
             }
 
@@ -561,7 +571,7 @@ namespace KSM.Presentation.Controllers
 
         //[AcceptVerbs(HttpVerbs.Post)]
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Client")]
         [ValidateJsonRequest]
         public JsonResult SaveResultMenu([FromBody] ResultMenuRequest request)
         {
@@ -613,7 +623,7 @@ namespace KSM.Presentation.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Client")]
         [ValidateJsonRequest]
         public ActionResult SaveFreeGameMenu([FromBody] FreeGameRequest request)
         {
@@ -1066,7 +1076,8 @@ namespace KSM.Presentation.Controllers
         //[Route("~/Home/time-bazar")]
         //[Route("~/time-bazar")]
         //cache the home page for every 1 hr unless there is a result update
-        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "id", "isPanel" })]
+        [OutputCache(Duration = 3600, VaryByQueryKeys = new[] { "id", "isPanel" }, PolicyName = LegacyOutputCachePolicy.Name)]
+        [ResponseCache(Location = ResponseCacheLocation.None)]
 #endif
         public ActionResult RecordMenu(int id = 1, bool isPanel = false)
         {
@@ -1348,7 +1359,7 @@ namespace KSM.Presentation.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Client")]
         [ValidateJsonRequest]
         public ActionResult DeleteChatHistory([FromBody] DeleteChatHistoryRequest request)
         {
@@ -1405,7 +1416,7 @@ namespace KSM.Presentation.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Client")]
         [ValidateJsonRequest]
         public JsonResult SaveChartInfo([FromBody] GameRequest request)
         {
@@ -1535,6 +1546,7 @@ namespace KSM.Presentation.Controllers
             }
         }
 
+        [NonAction]
         public bool ValidateDomain()
         {
             string domain = Request.Scheme + System.Uri.SchemeDelimiter + Request.Host.Value;
@@ -1555,6 +1567,7 @@ namespace KSM.Presentation.Controllers
             }
         }
 
+        [NonAction]
         public Boolean ValidateAdmin()
         {
             try
@@ -1681,6 +1694,7 @@ namespace KSM.Presentation.Controllers
             }
         }
 
+        [NonAction]
         public List<ResultMenucls> GetMarketList(string forumType)
         {
             if (!_cache.TryGetValue("MarketList", out List<ResultMenucls> cachedMarketList))
@@ -1699,6 +1713,7 @@ namespace KSM.Presentation.Controllers
         }
 
         //Generate RandomNo for OTP verification
+        [NonAction]
         public int GenerateRandomNoForOTP()
         {
             int _min = 1000;
@@ -1852,6 +1867,7 @@ namespace KSM.Presentation.Controllers
 
         }
 
+        [NonAction]
         public bool ValidateDomain(ActionExecutingContext filterContext)
         {
             var request = filterContext.HttpContext.Request;

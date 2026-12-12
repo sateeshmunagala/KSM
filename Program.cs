@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,7 +27,10 @@ CultureInfo.DefaultThreadCurrentUICulture = culture;
 builder.Services.AddControllersWithViews()
     .AddNewtonsoftJson(o => o.SerializerSettings.ContractResolver = new Newtonsoft.Json.Serialization.DefaultContractResolver());
 builder.Services.AddMemoryCache();
-builder.Services.AddResponseCaching();
+builder.Services.AddOutputCache(o =>
+{
+    o.AddPolicy(KSM.Presentation.Controllers.LegacyOutputCachePolicy.Name, new KSM.Presentation.Controllers.LegacyOutputCachePolicy());
+});
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(o =>
@@ -39,6 +43,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(o =>
     {
         o.LoginPath = builder.Configuration["Authentication:LoginPath"] ?? "/Home/Login";
+        o.AccessDeniedPath = o.LoginPath;
         o.Cookie.Name = builder.Configuration["Authentication:CookieName"] ?? ".ASPXFORMSAUTH";
         o.Cookie.HttpOnly = true;
         o.Cookie.SameSite = SameSiteMode.Lax;
@@ -58,24 +63,20 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 
 var app = builder.Build();
 
-AppConfig.Initialize(app.Configuration, app.Services.GetRequiredService<IMemoryCache>(), app.Environment);
+AppConfig.Initialize(app.Configuration, app.Services.GetRequiredService<IMemoryCache>(), app.Environment,
+    app.Services.GetRequiredService<IOutputCacheStore>());
 
 app.UseForwardedHeaders();
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Home/Error");
-}
-else
-{
-    app.UseDeveloperExceptionPage();
-}
+// Parity with the production web.config (customErrors mode="Off"): unhandled errors show the detailed error page.
+app.UseDeveloperExceptionPage();
 
 app.UseStaticFiles();
 app.UseRouting();
-app.UseResponseCaching();
 app.UseSession();
 app.UseAuthentication();
+app.Use((context, next) => KSM.Presentation.Controllers.LegacyAuth.RestoreSessionAsync(context, next));
 app.UseAuthorization();
+app.UseOutputCache();
 
 app.MapGet("/health", () => Results.Ok("healthy"));
 

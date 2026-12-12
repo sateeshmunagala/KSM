@@ -145,8 +145,9 @@ namespace KSM.Presentation.Repository
                 entity.Property(e => e.CreatedDate).HasColumnType("datetime");
             });
 
-            // Relationships from the EDMX. GameChart/MenuResultDetail each have two navigations to ResultMenu
-            // that share one FK column (GameId / MenuId), so both pairs are mapped explicitly.
+            // Relationships from the EDMX. GameChart/MenuResultDetail each had a second, unused navigation to ResultMenu
+            // over the same FK column (GameId / MenuId). EF Core cannot map two relationships onto one FK column and
+            // invents a shadow column (ResultMenuMenuId) instead, so the duplicates are ignored.
             modelBuilder.Entity<BestForum>().HasOne(e => e.User).WithMany(e => e.BestForums)
                 .HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<Forum>().HasOne(e => e.User).WithMany(e => e.Fora)
@@ -165,12 +166,12 @@ namespace KSM.Presentation.Repository
 
             modelBuilder.Entity<GameChart>().HasOne(e => e.ResultMenu).WithMany(e => e.GameCharts)
                 .HasForeignKey(e => e.GameId).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<GameChart>().HasOne(e => e.ResultMenu1).WithMany(e => e.GameCharts1)
-                .HasForeignKey(e => e.GameId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<MenuResultDetail>().HasOne(e => e.ResultMenu).WithMany(e => e.MenuResultDetails)
                 .HasForeignKey(e => e.MenuId).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<MenuResultDetail>().HasOne(e => e.ResultMenu1).WithMany(e => e.MenuResultDetails1)
-                .HasForeignKey(e => e.MenuId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<GameChart>().Ignore(e => e.ResultMenu1);
+            modelBuilder.Entity<MenuResultDetail>().Ignore(e => e.ResultMenu1);
+            modelBuilder.Entity<ResultMenu>().Ignore(e => e.GameCharts1);
+            modelBuilder.Entity<ResultMenu>().Ignore(e => e.MenuResultDetails1);
 
             modelBuilder.Entity<ResultMenuOption>().HasOne(e => e.ResultMenu).WithMany(e => e.ResultMenuOptions)
                 .HasForeignKey(e => e.ResultMenuId).OnDelete(DeleteBehavior.NoAction);

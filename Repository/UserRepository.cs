@@ -2003,16 +2003,16 @@ namespace KSM.Presentation.Repository
 
         public void RemoveCache(string urlToRemove)
         {
-            // Placeholder: ASP.NET Core has no HttpResponse.RemoveOutputCacheItem; evict by key from IMemoryCache.
-            _cache?.Remove(urlToRemove);
+            // Replaces HttpResponse.RemoveOutputCacheItem: evicts the server-side output cache entry for the page.
+            AppConfig.EvictOutputCache(Controllers.LegacyOutputCachePolicy.TagForUrl(urlToRemove));
 
             Logger.LogInformation("Cache Removed for url | " + urlToRemove + " | at | " + DateTime.Now.ToString());
         }
 
         public void RemoveDonutCache(string actionMethod)
         {
-            // Placeholder: MvcDonutCaching is gone; evict the "Home/{action}" key from IMemoryCache.
-            _cache?.Remove("Home/" + actionMethod);
+            // Replaces MvcDonutCaching OutputCacheManager.RemoveItems("Home", action).
+            AppConfig.EvictOutputCache(Controllers.LegacyOutputCachePolicy.TagFor("Home", actionMethod));
 
             Logger.LogInformation("Donut Cache Removed for url | Home/" + actionMethod + " | at | " + DateTime.Now.ToString());
         }
