@@ -141,7 +141,14 @@
             }
         }
     </style>
-
+    @if (Model == null)
+    {
+        <div class="matka_live" style="margin:0px 0 0px 0;background-color: #e70042;">
+            This user is not approved. Please contact admin.
+        </div>
+    }
+    else
+    {
     <div style="margin:0px 0 0px 0;border: 1px solid #ccc;background-color:#fff1f1;">
         <br><br>
         <center>
@@ -171,6 +178,7 @@
         <p class="game_title" style="color:#1f252b;">Expert Member ==&gt; @Model.UpdatedDate.ToString("dd MMMM yyyy")</p>
         <p class="game_title" style="color:#1f252b;">New Member ==&gt; @Model.CreatedDate.ToString("dd MMMM yyyy")</p>
     </div>
+    }
     <style>
         .refresh {
             background-color: #440e62;
