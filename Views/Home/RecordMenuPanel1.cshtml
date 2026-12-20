@@ -503,6 +503,19 @@ BAZAR MAIN MUMBAI MATKA RECORD CHART BOOK">
                     var format = "dd/MM/yyyy";
                     CultureInfo invariant = CultureInfo.InvariantCulture;
 
+                    // Open/close numbers are normally 3 characters, but the admin can save an empty value (a close that is not
+                    // declared yet) or a short note. Pad with "" (the chart's own placeholder) so the Substring calls below
+                    // cannot go out of range and take the whole page down.
+                    foreach (var panelWeek in Model)
+                    {
+                        foreach (var panelDay in panelWeek.ChartPanel)
+                        {
+                            panelDay.OpenPatty = (panelDay.OpenPatty ?? string.Empty).PadRight(3, '*');
+                            panelDay.ClosePatty = (panelDay.ClosePatty ?? string.Empty).PadRight(3, '*');
+                            panelDay.Jodi = panelDay.Jodi ?? string.Empty;
+                        }
+                    }
+
                     for (int i = 0; i < Model.Count; i++)
                     {
                         var weeklyList = @Model[i].ChartPanel;
