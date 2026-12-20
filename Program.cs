@@ -12,6 +12,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NLog.Web;
 
+// Stored times are India local time. Windows follows the machine time zone (IST on the VPS); on Linux pin the
+// process to IST unless TZ is already set, so DateTime.Now behaves the same whatever the server time zone is.
+if (!OperatingSystem.IsWindows() && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("TZ")))
+{
+Environment.SetEnvironmentVariable("TZ", "Asia/Kolkata");
+TimeZoneInfo.ClearCachedData();
+}
+
 var builder = WebApplication.CreateBuilder(args);
 if (builder.Environment.IsDevelopment())
 {

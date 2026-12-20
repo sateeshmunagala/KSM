@@ -242,7 +242,7 @@ namespace KSM.Presentation.Controllers
             var userId = _userService.GetUserIdByName(searchString);
             _userService.SaveReport(loggedInUser != null ? loggedInUser.UserId : 0, userId);
 
-            return View("expertforum", forumPosts);
+            return View("ExpertForum", forumPosts);
 
         }
 
