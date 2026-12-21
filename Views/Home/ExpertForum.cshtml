@@ -23,11 +23,9 @@
     @*<link rel="shortcut icon" href="http://web.archive.org/web/20200513041656im_/https://app.sattamatka.mobi/favicon.ico">*@
     @*<script async="" src="../../index_files/js"></script>*@
 
-    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2019.3.1023/styles/kendo.common.min.css" />
     @*<link rel="stylesheet" href="https://kendo.cdn.telerik.com/2019.3.1023/styles/kendo.blueopal.min.css" />*@
     <script src="https://kendo.cdn.telerik.com/2019.3.1023/js/jquery.min.js"></script>
     @*<script src="https://kendo.cdn.telerik.com/2019.3.1023/js/kendo.all.min.js"></script>*@
-    <script src="https://kendo.cdn.telerik.com/2019.3.1023/js/kendo.ui.core.min.js"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TVDGB9FMGW"></script>
     <script>
@@ -43,7 +41,10 @@
     @*<script src="https://cdn.tiny.cloud/1/tyg1gqwvmi7dwl7x8udyi9wpxr5qasci48shim78w6vvq6id/tinymce/5/tinymce.min.js" referrerpolicy="origin"></script>*@
     @*<script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/5/jquery.tinymce.min.js" referrerpolicy="origin"></script>*@
 
-    <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+ @if (ViewBag.IsUserExpert)
+ {
+ <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+ }
 
     @*<script>
             tinymce.init({
@@ -901,59 +902,6 @@
                     <tr align="left" id="forumComment_@(item.ForumId)" hidden style="background-color:#d1caa0;margin-top:5px;margin-left:10px;">
                         <td colspan="2">
                             <textarea id="txtForumComment@(item.ForumId)" name="txtForumComment@(item.ForumId)" rows="2" cols="50" style="width:100%;height:30px;padding-bottom:0px;"></textarea>
-                            <script>
-                                    tinymce.init({
-                                        selector: '#txtForumComment@(item.ForumId)',
-                                        license_key: 'gpl',
-                                        height: 200,
-                                        setup: function (editor) {
-                                            editor.on('change', function (e) {
-                                                if (1==1) {
-                                                    console.log('chagne event key pressed');
-                                                    var content = editor.getContent();
-
-                                                    console.log('content replaced');
-                                                    console.log(content);
-
-                                                    if (content.search(":congrats:") != -1 || content.search(":gunfire:") != -1
-                                                        || content.search(":lol:") != -1 || content.search(":fire1:") != -1
-                                                        || content.search(":dance:") != -1 || content.search(":fire2:") != -1
-                                                        || content.search("<div>&nbsp;</div>") != -1
-                                                    ) {
-                                                        var res = content.replace(":congrats:", "<img src='../../emojis/congrats.gif'/>")
-                                                            .replace(":lol:", "<img src='../../emojis/lol.gif' />")
-                                                            .replace(":dance:", "<img src='../../emojis/dance.gif' />")
-                                                            .replace(":gunfire:", "<img src='../../emojis/gunfire.gif' />")
-                                                            .replace(":fire1:", "<img src='../../emojis/firecracker1.gif' />")
-                                                            .replace(":fire2:", "<img src='../../emojis/firecracker2.gif' />")
-                                                            .replace("<div>&nbsp;</div>", "<br>")
-                                                            ;
-
-                                                        editor.setContent(res);
-                                                        //place cursor at end after replacing
-                                                        editor.selection.select(editor.getBody(), true);
-                                                        editor.selection.collapse(false);
-                                                    }
-                                                }
-
-                                            });
-                                        },
-                                        placeholder: "Enter text here...",
-                                        force_br_newlines: true,
-                                        //force_p_newlines: false,
-                                        forced_root_block: 'div',
-                                        menubar: true,
-                                        plugins: [],
-                                        toolbar: '',
-                                        image_list: [
-                                            { title: 'Congratulations 1', value: 'https://www.funimada.com/assets/images/cards/big/congrats-1.gif' },
-                                            { title: 'Congratulations 2', value: 'https://i.pinimg.com/originals/e5/27/9f/e5279f5b58c4d921d8439c253bb15362.gif' }
-                                        ],
-                                        content_style: 'body { font-style: italic; font-weight:700; font-size:16px;}',
-                                        image_description: false
-                                    });
-                            </script>
-
                             <input style="margin-top:10px;" type="button" class="" value="Post Quote" id="btnForumPost_@(item.ForumId)" onclick="PostForumComment(@item.UserId,@item.ForumId)" />
                         </td>
                     </tr>
@@ -1574,9 +1522,70 @@
 
     }
 
+ var quoteEditorsStarted = {};
+
+ function InitQuoteEditor(forumId) {
+ if (typeof tinymce === 'undefined' || quoteEditorsStarted[forumId]) {
+ return;
+ }
+ quoteEditorsStarted[forumId] = true;
+
+        tinymce.init({
+            selector: '#txtForumComment' + forumId,
+            license_key: 'gpl',
+            height: 200,
+            setup: function (editor) {
+                editor.on('change', function (e) {
+                    if (1==1) {
+                        console.log('chagne event key pressed');
+                        var content = editor.getContent();
+
+                        console.log('content replaced');
+                        console.log(content);
+
+                        if (content.search(":congrats:") != -1 || content.search(":gunfire:") != -1
+                            || content.search(":lol:") != -1 || content.search(":fire1:") != -1
+                            || content.search(":dance:") != -1 || content.search(":fire2:") != -1
+                            || content.search("<div>&nbsp;</div>") != -1
+                        ) {
+                            var res = content.replace(":congrats:", "<img src='../../emojis/congrats.gif'/>")
+                                .replace(":lol:", "<img src='../../emojis/lol.gif' />")
+                                .replace(":dance:", "<img src='../../emojis/dance.gif' />")
+                                .replace(":gunfire:", "<img src='../../emojis/gunfire.gif' />")
+                                .replace(":fire1:", "<img src='../../emojis/firecracker1.gif' />")
+                                .replace(":fire2:", "<img src='../../emojis/firecracker2.gif' />")
+                                .replace("<div>&nbsp;</div>", "<br>")
+                                ;
+
+                            editor.setContent(res);
+                            //place cursor at end after replacing
+                            editor.selection.select(editor.getBody(), true);
+                            editor.selection.collapse(false);
+                        }
+                    }
+
+                });
+            },
+            placeholder: "Enter text here...",
+            force_br_newlines: true,
+            //force_p_newlines: false,
+            forced_root_block: 'div',
+            menubar: true,
+            plugins: [],
+            toolbar: '',
+            image_list: [
+                { title: 'Congratulations 1', value: 'https://www.funimada.com/assets/images/cards/big/congrats-1.gif' },
+                { title: 'Congratulations 2', value: 'https://i.pinimg.com/originals/e5/27/9f/e5279f5b58c4d921d8439c253bb15362.gif' }
+            ],
+            content_style: 'body { font-style: italic; font-weight:700; font-size:16px;}',
+            image_description: false
+        });
+ }
+
     function ShowHideForumComment(touserid) {
         console.log("#forumComment_" + touserid);
         $("#forumComment_" + touserid).show();
+ InitQuoteEditor(touserid);
         return false;
     }
 
