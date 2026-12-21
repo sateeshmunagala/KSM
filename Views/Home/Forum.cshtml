@@ -41,10 +41,10 @@
 
     @*<script src="https://cdn.tiny.cloud/1/tyg1gqwvmi7dwl7x8udyi9wpxr5qasci48shim78w6vvq6id/tinymce/5/tinymce.min.js" referrerpolicy="origin"></script>*@
 
- @if (ViewBag.IsUserExpert == false && ViewBag.IsUserLoggedIn == true && ViewBag.IsUserApproved)
- {
- <script src="~/Scripts/tinymce/tinymce.min.js"></script>
- }
+    @if (ViewBag.IsUserExpert == false && ViewBag.IsUserLoggedIn == true && ViewBag.IsUserApproved)
+    {
+        <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+    }
 
     @*<script>
             tinymce.init({
@@ -1849,13 +1849,13 @@
          });
     }
 
- var quoteEditorsStarted = {};
+    var quoteEditorsStarted = {};
 
- function InitQuoteEditor(forumId) {
- if (typeof tinymce === 'undefined' || quoteEditorsStarted[forumId]) {
- return;
- }
- quoteEditorsStarted[forumId] = true;
+    function InitQuoteEditor(forumId) {
+        if (typeof tinymce === 'undefined' || quoteEditorsStarted[forumId]) {
+            return;
+        }
+        quoteEditorsStarted[forumId] = true;
 
         tinymce.init({
             selector: '#txtForumComment' + forumId,
@@ -1904,12 +1904,12 @@
             content_style: 'body { font-style: italic; font-weight:700; font-size:16px;}',
             image_description: false
         });
- }
+    }
 
     function ShowHideForumComment(touserid) {
         console.log("#forumComment_" + touserid);
         $("#forumComment_" + touserid).show();
- InitQuoteEditor(touserid);
+        InitQuoteEditor(touserid);
         return false;
     }
 
