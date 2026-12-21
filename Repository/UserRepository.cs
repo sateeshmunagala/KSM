@@ -817,9 +817,24 @@ namespace KSM.Presentation.Repository
                     }
                 }
 
-                var postsCount = forumPosts.ToList().Count();
+                var posts = forumPosts.ToList();
 
-                foreach (var forum in forumPosts.ToList())
+                // One query for the market names of this page instead of one query per post.
+                var marketIds = posts.Where(o => o.GameId.HasValue && o.GameId.Value != 0)
+                                     .Select(o => o.GameId.Value)
+                                     .Distinct()
+                                     .ToList();
+                var marketNames = new Dictionary<int, string>();
+                if (marketIds.Count > 0)
+                {
+                    foreach (var market in db.ResultMenus.Where(o => marketIds.Contains(o.MenuId)))
+                    {
+                        if (!marketNames.ContainsKey(market.MenuId))
+                            marketNames[market.MenuId] = market.MenuName;
+                    }
+                }
+
+                foreach (var forum in posts)
                 {
                     var forumPostList = new List<ForumPostModel>();
 
@@ -833,7 +848,7 @@ namespace KSM.Presentation.Repository
                         //UserImageUrl = GetUserImageUrl(forum.UserId),
                         LatestComment = forum.LatestComment,
                         GameMarketId = forum.GameId ?? 0,
-                        GameMarket = GetMarketNameByMarketId(forum.GameId)
+                        GameMarket = (forum.GameId.HasValue && marketNames.TryGetValue(forum.GameId.Value, out var marketName)) ? marketName : string.Empty
                     };
 
                     item.ForumPosts = forumPostList;
