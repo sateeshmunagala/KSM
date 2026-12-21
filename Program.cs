@@ -79,8 +79,21 @@ AppConfig.Initialize(app.Configuration, app.Services.GetRequiredService<IMemoryC
     app.Services.GetRequiredService<IOutputCacheStore>());
 
 app.UseForwardedHeaders();
-// Parity with the production web.config (customErrors mode="Off"): unhandled errors show the detailed error page.
-app.UseDeveloperExceptionPage();
+// Detailed error pages (stack trace, source paths) only in Development. In Production visitors get a plain error page;
+// the unhandled exception is still logged by the exception handler middleware.
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+else
+{
+    app.UseExceptionHandler(errorApp => errorApp.Run(context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        context.Response.ContentType = "text/html; charset=utf-8";
+        return context.Response.WriteAsync("<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width\" /><title>Error</title></head><body><h1>Error.</h1><h2>Something went wrong. Please try again.</h2><div><a href=\"/Home/Login\">Login</a> <a href=\"/Home/Index\">Home</a></div></body></html>");
+    }));
+}
 
 app.UseStaticFiles();
 app.UseRouting();

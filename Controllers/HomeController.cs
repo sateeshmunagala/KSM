@@ -1082,7 +1082,12 @@ namespace KSM.Presentation.Controllers
         public ActionResult RecordMenu(int id = 1, bool isPanel = false)
         {
             var marketList = _userService.GetMarketList();
-            var currentMarket = marketList.Where(o => o.MenuId == id).First();
+            var currentMarket = marketList.Where(o => o.MenuId == id).FirstOrDefault();
+            if (currentMarket == null)
+            {
+                // Unknown, inactive or blocked market (old bookmarks, search-engine entries, scanners): 404 instead of a 500.
+                return NotFound("Market not found.");
+            }
 
             ViewBag.MenuName = currentMarket.MenuName;
             ViewBag.MenuId = id;
