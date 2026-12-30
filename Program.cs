@@ -1,9 +1,11 @@
 using System;
 using System.Globalization;
+using System.IO;
 using System.Threading;
 using KSM.Presentation.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.OutputCaching;
@@ -50,6 +52,12 @@ builder.Services.AddOutputCache(o =>
     o.AddPolicy(KSM.Presentation.Controllers.LegacyOutputCachePolicy.Name, new KSM.Presentation.Controllers.LegacyOutputCachePolicy());
 });
 builder.Services.AddHttpContextAccessor();
+
+// Keep the cookie/antiforgery encryption keys on disk so a restart or deploy does not invalidate them.
+builder.Services.AddDataProtection()
+  .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys")))
+  .SetApplicationName("KSM");
+
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(o =>
 {
