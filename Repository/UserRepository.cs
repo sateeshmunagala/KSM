@@ -2153,6 +2153,22 @@ namespace KSM.Presentation.Repository
             }
         }
 
+        // Exact (trimmed) user name match, used to read the old plain login cookie. GetUserIdByNameAsync is a
+        // substring search and would log a visitor in as some other user whose name merely contains the text.
+        public async Task<int> GetUserIdByExactNameAsync(string userName)
+        {
+            var name = (userName ?? string.Empty).Trim();
+            if (name.Length == 0)
+                return 0;
+            using (var db = new KSMEntities())
+            {
+                var userId = await db.Users.Where(o => o.UserName.Trim() == name)
+                                           .Select(o => o.UserId)
+                                           .FirstOrDefaultAsync();
+                return userId;
+            }
+        }
+
         public void SaveReport(int searchingUserId, int searchedUserId)
         {
             using (var db = new KSMEntities())

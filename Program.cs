@@ -89,6 +89,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 
 var app = builder.Build();
 
+KSM.Presentation.Controllers.LegacyAuth.InitLegacyCookieWindow(app.Environment.ContentRootPath, app.Logger);
+
 AppConfig.Initialize(app.Configuration, app.Services.GetRequiredService<IMemoryCache>(), app.Environment,
     app.Services.GetRequiredService<IOutputCacheStore>());
 

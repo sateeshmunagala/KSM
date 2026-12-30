@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -49,15 +51,13 @@ namespace KSM.Presentation.Controllers
             return Json(data);
         }
 
-        protected async Task SignInUserAsync(UserModel user, bool setLegacyCookie = false)
+        protected async Task SignInUserAsync(UserModel user)
         {
             HttpContext.Session.SetUser(user);
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 LegacyAuth.CreatePrincipal(user),
                 new AuthenticationProperties { IsPersistent = true });
-            if (setLegacyCookie)
-                LegacyAuth.SetLegacyCookie(HttpContext, user);
         }
 
         // Registration auto-logs the new user into the session (master behaviour). Role flags are not taken
@@ -80,9 +80,39 @@ namespace KSM.Presentation.Controllers
 
     public static class LegacyAuth
     {
-        // Same name, value and lifetime as the .NET Framework site so existing browser cookies keep users logged in.
+        // The .NET Framework site stored the plain user name in this cookie. It can be forged, so it is only read
+        // during a grace period (see InitLegacyCookieWindow); after that the encrypted authentication cookie is used.
         public const string LegacyCookieName = "SattaMatkav2";
-        private const int LegacyCookieTimeoutMinutes = 525600;
+        private const int LegacyCookieGraceDays = 15;
+        private static DateTime _legacyCookieUntilUtc = DateTime.MinValue;
+
+        // The end of the grace period is stored in App_Data/legacy-cookie-until.txt (UTC, ISO 8601) so it survives
+        // restarts and deploys; it is created on the first start and can be edited to shorten or extend the period.
+        public static void InitLegacyCookieWindow(string contentRootPath, ILogger logger)
+        {
+            var file = Path.Combine(contentRootPath, "App_Data", "legacy-cookie-until.txt");
+            try
+            {
+                if (File.Exists(file) && DateTime.TryParse(File.ReadAllText(file).Trim(), CultureInfo.InvariantCulture,
+                        DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var until))
+                {
+                    _legacyCookieUntilUtc = until;
+                }
+                else
+                {
+                    _legacyCookieUntilUtc = DateTime.UtcNow.AddDays(LegacyCookieGraceDays);
+                    Directory.CreateDirectory(Path.GetDirectoryName(file));
+                    File.WriteAllText(file, _legacyCookieUntilUtc.ToString("o", CultureInfo.InvariantCulture));
+                }
+                logger.LogInformation("Legacy login cookie {Name} is accepted until {Until:u}", LegacyCookieName, _legacyCookieUntilUtc);
+            }
+            catch (Exception ex)
+            {
+                if (_legacyCookieUntilUtc == DateTime.MinValue)
+                    _legacyCookieUntilUtc = DateTime.UtcNow.AddDays(LegacyCookieGraceDays);
+                logger.LogWarning(ex, "Could not read or write {File}; legacy cookie accepted until {Until:u}", file, _legacyCookieUntilUtc);
+            }
+        }
 
         public static ClaimsPrincipal CreatePrincipal(UserModel user)
         {
@@ -100,21 +130,11 @@ namespace KSM.Presentation.Controllers
             return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
         }
 
-        public static void SetLegacyCookie(HttpContext context, UserModel user)
-        {
-            context.Response.Cookies.Append(LegacyCookieName, user.UserName.Trim(), new CookieOptions
-            {
-                Expires = DateTimeOffset.Now.AddMinutes(LegacyCookieTimeoutMinutes),
-                Secure = true,
-                SameSite = SameSiteMode.Lax,
-                HttpOnly = false,
-                IsEssential = true
-            });
-        }
-
         /// <summary>
         /// Replaces the MVC 5 [AutoLogin] filter. Runs between authentication and authorization so that
-        /// a session restored from the legacy cookie is visible to [Authorize].
+        /// a session restored from a login cookie is visible to [Authorize]. The encrypted authentication cookie is
+        /// read first; the old plain user-name cookie is only a fallback during the grace period and the encrypted
+        /// cookie is issued as soon as it has been used.
         /// </summary>
         public static async Task RestoreSessionAsync(HttpContext context, Func<Task> next)
         {
@@ -125,9 +145,13 @@ namespace KSM.Presentation.Controllers
                 var sessionUser = context.Session.GetUser();
                 var autoLoginApplies = string.Equals(action.ControllerName, "Home", StringComparison.OrdinalIgnoreCase)
                     && endpoint.Metadata.GetMetadata<OverrideActionFiltersAttribute>() == null;
-                if (sessionUser == null && autoLoginApplies
-                    && context.Request.Cookies.TryGetValue(LegacyCookieName, out var userName)
-                    && !string.IsNullOrEmpty(userName))
+                var hasLegacyCookie = context.Request.Cookies.TryGetValue(LegacyCookieName, out var legacyUserName)
+                    && !string.IsNullOrWhiteSpace(legacyUserName);
+                var authenticatedUserId = 0;
+                var hasAuthCookie = context.User?.Identity?.IsAuthenticated == true
+                    && int.TryParse(context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out authenticatedUserId)
+                    && authenticatedUserId > 0;
+                if (sessionUser == null && autoLoginApplies && (hasAuthCookie || hasLegacyCookie))
                 {
                     var logger = context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("KSM.AutoLogin");
                     var loginUrl = context.Request.PathBase + "/Home/Login";
@@ -137,24 +161,49 @@ namespace KSM.Presentation.Controllers
                             context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger<Repository.UserRepository>(),
                             context.RequestServices.GetRequiredService<ILoggerFactory>(),
                             context.RequestServices.GetService<IMemoryCache>());
-                        var userId = await repository.GetUserIdByNameAsync(userName);
-                        var user = await repository.GetUserModelByIdAsync(userId);
-                        if (user == null)
+                        UserModel user = null;
+                        var usedLegacyCookie = false;
+                        if (hasAuthCookie)
                         {
-                            context.Response.Redirect(loginUrl, permanent: true);
-                            return;
+                            user = await repository.GetUserModelByIdAsync(authenticatedUserId);
                         }
-                        context.Session.SetUser(user);
-                        sessionUser = context.Session.GetUser();
-                        logger.Info("Auth Cookie is found,but session is null for user : " + userName + " And now session is created for User with " + userId);
+                        else if (DateTime.UtcNow < _legacyCookieUntilUtc)
+                        {
+                            var userId = await repository.GetUserIdByExactNameAsync(legacyUserName);
+                            user = await repository.GetUserModelByIdAsync(userId);
+                            usedLegacyCookie = user != null;
+                        }
+                        if (user != null)
+                        {
+                            context.Session.SetUser(user);
+                            sessionUser = context.Session.GetUser();
+                            // Roles come from the database, not from the claims stored in an older cookie.
+                            context.User = CreatePrincipal(sessionUser);
+                            if (usedLegacyCookie)
+                            {
+                                await context.SignInAsync(
+                                    CookieAuthenticationDefaults.AuthenticationScheme,
+                                    context.User,
+                                    new AuthenticationProperties { IsPersistent = true });
+                                logger.Info("Legacy cookie upgraded to the encrypted cookie for user : " + user.UserName + " with id " + user.UserId);
+                            }
+                            else
+                            {
+                                logger.Info("Session restored from the authentication cookie for user id " + user.UserId);
+                            }
+                        }
                     }
                     catch (Exception ex)
                     {
-                        logger.Error("Can't decrypt cookie! {0}", ex.Message);
+                        logger.Error("Can't restore the login! {0}", ex.Message);
                         context.Response.Redirect(loginUrl);
                         return;
                     }
                 }
+                // The plain cookie stays during the grace period so a rollback to the previous version keeps users
+                // logged in; afterwards it is only dead weight and is removed.
+                if (hasLegacyCookie && DateTime.UtcNow >= _legacyCookieUntilUtc)
+                    context.Response.Cookies.Delete(LegacyCookieName);
                 // The legacy site authorized purely from Session["User"]; mirror that for [Authorize].
                 if (sessionUser != null && context.User?.Identity?.IsAuthenticated != true)
                     context.User = CreatePrincipal(sessionUser);

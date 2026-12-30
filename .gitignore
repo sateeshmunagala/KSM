@@ -187,6 +187,10 @@ DocProject/Help/html
 # Click-Once directory
 publish/
 
+# Runtime files written by the app (data-protection keys, login cookie grace period)
+App_Data/keys/
+App_Data/legacy-cookie-until.txt
+
 # Publish Web Output
 *.[Pp]ublish.xml
 *.azurePubxml

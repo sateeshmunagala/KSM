@@ -338,7 +338,7 @@ namespace KSM.Presentation.Controllers
                 {
                     Logger.Info("User Logged in with username: " + loggedInUser.UserName);
 
-                    await SignInUserAsync(loggedInUser, setLegacyCookie: true);
+                    await SignInUserAsync(loggedInUser);
 
                     if (loggedInUser.UserName.ToLower().Contains("sateesh"))
                     {
