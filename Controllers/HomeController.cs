@@ -87,9 +87,9 @@ namespace KSM.Presentation.Controllers
 
         //This method is for Guessing Forum
         //cache the Guessing Forum page for every 5 minutes unless there is a result/post create/update
-        [OutputCache(Duration = 5, PolicyName = LegacyOutputCachePolicy.Name)]
+        [OutputCache(Duration = 5, VaryByQueryKeys = new[] { "pageNo", "userid", "searchString", "myUserId", "showoriginal", "selectedMarketId", "id" }, PolicyName = LegacyOutputCachePolicy.Name)]
         [ResponseCache(Location = ResponseCacheLocation.None)]
-        public ActionResult Forum(IFormCollection form,  int pageNo = 0, int userid = 0, string searchString = "", int myUserId = 0, bool showoriginal = false, int selectedMarketId = 0, int id = 0)
+        public async Task<ActionResult> Forum(IFormCollection form,  int pageNo = 0, int userid = 0, string searchString = "", int myUserId = 0, bool showoriginal = false, int selectedMarketId = 0, int id = 0)
         {
             //var recordsPerPage = 25;
             var loggedInUser = HttpContext.Session.GetUser();
@@ -123,8 +123,8 @@ namespace KSM.Presentation.Controllers
             if (loggedInUser == null || !loggedInUser.IsAdmin)
                 selectedMarketId = 0;
 
-            var forumPosts = _userService.GetAllForumPosts(pageNo, searchString, userid, showoriginal, selectedMarketId);
-            var totalCount = _userService.GetTotalForumPostsCount(0);
+            var forumPosts = await _userService.GetAllForumPostsAsync(pageNo, searchString, userid, showoriginal, selectedMarketId);
+            var totalCount = await _userService.GetTotalForumPostsCountAsync(0);
             int pageCount = (totalCount + recordsPerPage - 1) / recordsPerPage;
 
             ViewBag.PageCount = pageCount;
@@ -171,9 +171,10 @@ namespace KSM.Presentation.Controllers
 
         //[ValidateAntiForgeryToken]
         //This method is for expert Forum
-        //cache the Chatting Forum page for every 1 minutes unless there is a result update
-        //[OutputCache(Duration = 5, Location = OutputCacheLocation.Server)]
-        public ActionResult BestForum(int pageNo = 0, string searchString = "", int myUserId = 0, int userid = 0, bool showoriginal = false, int id = 0)
+        //cache the Expert Forum page for anonymous visitors for 5 seconds; saves, deletes and result saves clear it
+        [OutputCache(Duration = 5, VaryByQueryKeys = new[] { "pageNo", "userid", "searchString", "myUserId", "showoriginal", "id" }, PolicyName = LegacyOutputCachePolicy.Name)]
+        [ResponseCache(Location = ResponseCacheLocation.None)]
+        public async Task<ActionResult> BestForum(int pageNo = 0, string searchString = "", int myUserId = 0, int userid = 0, bool showoriginal = false, int id = 0)
         {
             //var recordsPerPage = 25;
 
@@ -223,8 +224,8 @@ namespace KSM.Presentation.Controllers
                 userid = myUserId;
             }
 
-            var forumPosts = _userService.GetAllBestForumPosts(pageNo, searchString, userid, showoriginal);
-            var totalCount = _userService.GetTotalBestForumPostsCount();
+            var forumPosts = await _userService.GetAllBestForumPostsAsync(pageNo, searchString, userid, showoriginal);
+            var totalCount = await _userService.GetTotalBestForumPostsCountAsync();
             int pageCount = (totalCount + recordsPerPage - 1) / recordsPerPage;
 
             ViewBag.PageCount = pageCount;
@@ -248,9 +249,9 @@ namespace KSM.Presentation.Controllers
 
         //This method is for Chatting Forum
         //cache the Chatting Forum page for every 5 minutes unless there is a result update
-        [OutputCache(Duration = 5, PolicyName = LegacyOutputCachePolicy.Name)]
+        [OutputCache(Duration = 5, VaryByQueryKeys = new[] { "pageNo", "userid", "searchString", "myUserId", "showoriginal", "id" }, PolicyName = LegacyOutputCachePolicy.Name)]
         [ResponseCache(Location = ResponseCacheLocation.None)]
-        public ActionResult ForumChatting(int pageNo = 0, int userid = 0, string searchString = "", int myUserId = 0, bool showoriginal = false, int id = 0)
+        public async Task<ActionResult> ForumChatting(int pageNo = 0, int userid = 0, string searchString = "", int myUserId = 0, bool showoriginal = false, int id = 0)
         {
             //var recordsPerPage = 25;
             var loggedInUser = HttpContext.Session.GetUser();
@@ -273,8 +274,8 @@ namespace KSM.Presentation.Controllers
                 userid = myUserId;
             }
 
-            var forumPosts = _userService.GetAllChattingForumPosts(pageNo, searchString, userid, showoriginal);
-            var totalCount = _userService.GetTotalForumPostsCount(1);
+            var forumPosts = await _userService.GetAllChattingForumPostsAsync(pageNo, searchString, userid, showoriginal);
+            var totalCount = await _userService.GetTotalForumPostsCountAsync(1);
             int pageCount = (totalCount + recordsPerPage - 1) / recordsPerPage;
 
             ViewBag.PageCount = pageCount;

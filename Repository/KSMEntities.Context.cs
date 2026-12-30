@@ -36,7 +36,7 @@ namespace KSM.Presentation.Repository
 
             // Parameterless construction (legacy `new KSMEntities()` call sites) reads the plain SQL Server connection string.
             var connectionString = KSM.Presentation.Models.AppConfig.Configuration?.GetConnectionString("KSMEntities");
-            optionsBuilder.UseSqlServer(connectionString);
+            optionsBuilder.UseSqlServer(WithPoolDefaults(connectionString));
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

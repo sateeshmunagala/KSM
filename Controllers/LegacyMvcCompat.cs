@@ -137,8 +137,8 @@ namespace KSM.Presentation.Controllers
                             context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger<Repository.UserRepository>(),
                             context.RequestServices.GetRequiredService<ILoggerFactory>(),
                             context.RequestServices.GetService<IMemoryCache>());
-                        var userId = repository.GetUserIdByName(userName);
-                        var user = repository.GetUserModelById(userId);
+                        var userId = await repository.GetUserIdByNameAsync(userName);
+                        var user = await repository.GetUserModelByIdAsync(userId);
                         if (user == null)
                         {
                             context.Response.Redirect(loginUrl, permanent: true);

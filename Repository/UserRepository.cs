@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
@@ -14,7 +15,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace KSM.Presentation.Repository
 {
-    public class UserRepository
+    public partial class UserRepository
     {
         public int countPerPage = 20;
         private readonly ILogger<UserRepository> Logger;
@@ -163,30 +164,9 @@ namespace KSM.Presentation.Repository
                 {
                     using (var db = new KSMEntities())
                     {
-                        var usertbl = db.Users.Include("Fora")
-                                        .Where(o => o.UserId == userId
-                                                && o.IsBlocked == false
-                                                && o.IsApproved == true)
-                                        .FirstOrDefault();
-
-                        if (usertbl != null)
-                        {
-                            userobj = new UserModel
-                            {
-                                UserName = usertbl.UserName,
-                                MobileNumber = usertbl.MobileNumber,
-                                Password = usertbl.Password,
-                                UserId = usertbl.UserId,
-                                IsAdmin = usertbl.IsAdmin == true ? true : false,
-                                IsUserExpert = usertbl.IsUserExpert == true ? true : false,
-                                CreatedDate = Convert.ToDateTime(usertbl.CreatedDate),
-                                DateOfBirth = usertbl.DOB.HasValue ? usertbl.DOB.Value.ToString("dd MMMM yyyy") : "Not Updated",
-                                TotalForumPosts = usertbl.Fora.Count(),
-                                UpdatedDate = usertbl.UpdatedDate.HasValue ? usertbl.UpdatedDate.Value : DateTime.MinValue,
-                                IsClient = usertbl.IsClient ?? false,
-                                ImagePath = usertbl.ImagePath
-                            };
-                        }
+                        // The number of guessing-forum posts is counted in SQL. Loading all posts of the user
+                        // (Include) just to count them was slow for active posters on every login restore.
+                        userobj = MapUserModel(UserWithForumCount(db, userId).FirstOrDefault());
                     }
                 }
                 catch (Exception ex)
@@ -197,6 +177,68 @@ namespace KSM.Presentation.Repository
             }
 
             return userobj;
+        }
+
+        public async Task<UserModel> GetUserModelByIdAsync(int userId)
+        {
+            UserModel userobj = null;
+
+            if (userId > 0)
+            {
+                try
+                {
+                    using (var db = new KSMEntities())
+                    {
+                        userobj = MapUserModel(await UserWithForumCount(db, userId).FirstOrDefaultAsync());
+                    }
+                }
+                catch (Exception ex)
+                {
+                    string exceptionmessage = ex.Message;
+                    return userobj;
+                }
+            }
+
+            return userobj;
+        }
+
+        private sealed class UserWithForumCountRow
+        {
+            public User User { get; set; }
+            public int ForumPostCount { get; set; }
+        }
+
+        private static IQueryable<UserWithForumCountRow> UserWithForumCount(KSMEntities db, int userId)
+        {
+            return db.Users
+                     .Where(o => o.UserId == userId
+                             && o.IsBlocked == false
+                             && o.IsApproved == true)
+                     .Select(o => new UserWithForumCountRow { User = o, ForumPostCount = o.Fora.Count() });
+        }
+
+        private static UserModel MapUserModel(UserWithForumCountRow row)
+        {
+            if (row == null)
+                return null;
+
+            var usertbl = row.User;
+
+            return new UserModel
+            {
+                UserName = usertbl.UserName,
+                MobileNumber = usertbl.MobileNumber,
+                Password = usertbl.Password,
+                UserId = usertbl.UserId,
+                IsAdmin = usertbl.IsAdmin == true ? true : false,
+                IsUserExpert = usertbl.IsUserExpert == true ? true : false,
+                CreatedDate = Convert.ToDateTime(usertbl.CreatedDate),
+                DateOfBirth = usertbl.DOB.HasValue ? usertbl.DOB.Value.ToString("dd MMMM yyyy") : "Not Updated",
+                TotalForumPosts = row.ForumPostCount,
+                UpdatedDate = usertbl.UpdatedDate.HasValue ? usertbl.UpdatedDate.Value : DateTime.MinValue,
+                IsClient = usertbl.IsClient ?? false,
+                ImagePath = usertbl.ImagePath
+            };
         }
 
         public List<UserModel> GetAllUsers()
@@ -308,6 +350,8 @@ namespace KSM.Presentation.Repository
                 db.Database.ExecuteSqlRaw(queryDeleteExpertForum);
                 db.Database.ExecuteSqlRaw(queryDeleteChattingForum);
                 db.Database.ExecuteSqlRaw(queryDeleteGuessingForum);
+
+                ForumDataCache.Invalidate();
             }
         }
 
@@ -639,6 +683,16 @@ namespace KSM.Presentation.Repository
 
         public int GetTotalForumPostsCount(int forumType)
         {
+            return ForumDataCache.GetOrAddCount("count|" + forumType, () => CountForumPosts(forumType));
+        }
+
+        public Task<int> GetTotalForumPostsCountAsync(int forumType)
+        {
+            return ForumDataCache.GetOrAddCountAsync("count|" + forumType, () => CountForumPostsAsync(forumType));
+        }
+
+        private int CountForumPosts(int forumType)
+        {
             using (var db = new KSMEntities())
             {
                 if (forumType == 0)
@@ -647,6 +701,21 @@ namespace KSM.Presentation.Repository
                     return db.BestForums.Count();
                 if (forumType == 1)
                     return db.ForumTwoes.Count();
+
+                return 0;
+            }
+        }
+
+        private async Task<int> CountForumPostsAsync(int forumType)
+        {
+            using (var db = new KSMEntities())
+            {
+                if (forumType == 0)
+                    return await db.Fora.CountAsync();
+                if (forumType == 3)
+                    return await db.BestForums.CountAsync();
+                if (forumType == 1)
+                    return await db.ForumTwoes.CountAsync();
 
                 return 0;
             }
@@ -662,10 +731,24 @@ namespace KSM.Presentation.Repository
 
         public int GetTotalBestForumPostsCount()
         {
-            using (var db = new KSMEntities())
+            return ForumDataCache.GetOrAddCount("count|best", () =>
             {
-                return db.BestForums.Where(o => o.User.IsBlocked == false).Count();
-            }
+                using (var db = new KSMEntities())
+                {
+                    return db.BestForums.Where(o => o.User.IsBlocked == false).Count();
+                }
+            });
+        }
+
+        public Task<int> GetTotalBestForumPostsCountAsync()
+        {
+            return ForumDataCache.GetOrAddCountAsync("count|best", async () =>
+            {
+                using (var db = new KSMEntities())
+                {
+                    return await db.BestForums.Where(o => o.User.IsBlocked == false).CountAsync();
+                }
+            });
         }
 
         public List<ForumModel> GetAllTrickZonePosts(int pageNo, string searchString)
@@ -744,6 +827,76 @@ namespace KSM.Presentation.Repository
 
         public List<ForumModel> GetAllForumPosts(int pageNo, string searchString, int userId, bool showoriginal = false, int selectedMarketId = 0)
         {
+            if (!string.IsNullOrEmpty(searchString) || !ForumDataCache.IsCacheablePage(pageNo))
+                return LoadForumPosts(pageNo, searchString, userId, showoriginal, selectedMarketId);
+
+            return ForumDataCache.GetOrAdd("guess|" + pageNo + "|" + userId + "|" + showoriginal + "|" + selectedMarketId,
+                () => LoadForumPosts(pageNo, searchString, userId, showoriginal, selectedMarketId));
+        }
+
+        public async Task<List<ForumModel>> GetAllForumPostsAsync(int pageNo, string searchString, int userId, bool showoriginal = false, int selectedMarketId = 0)
+        {
+            if (!string.IsNullOrEmpty(searchString) || !ForumDataCache.IsCacheablePage(pageNo))
+                return await LoadForumPostsAsync(pageNo, searchString, userId, showoriginal, selectedMarketId);
+
+            return await ForumDataCache.GetOrAddAsync("guess|" + pageNo + "|" + userId + "|" + showoriginal + "|" + selectedMarketId,
+                () => LoadForumPostsAsync(pageNo, searchString, userId, showoriginal, selectedMarketId));
+        }
+
+        private List<ForumModel> LoadForumPosts(int pageNo, string searchString, int userId, bool showoriginal, int selectedMarketId)
+        {
+            using (var db = new KSMEntities())
+            {
+                var posts = BuildForumQuery(db, pageNo, searchString, userId, showoriginal, selectedMarketId).ToList();
+
+                // One query for the market names of this page instead of one query per post.
+                var marketIds = ForumMarketIds(posts);
+                var marketNames = new Dictionary<int, string>();
+                if (marketIds.Count > 0)
+                {
+                    foreach (var market in db.ResultMenus.Where(o => marketIds.Contains(o.MenuId)))
+                    {
+                        if (!marketNames.ContainsKey(market.MenuId))
+                            marketNames[market.MenuId] = market.MenuName;
+                    }
+                }
+
+                return MapForumPosts(posts, marketNames);
+            }
+        }
+
+        private async Task<List<ForumModel>> LoadForumPostsAsync(int pageNo, string searchString, int userId, bool showoriginal, int selectedMarketId)
+        {
+            using (var db = new KSMEntities())
+            {
+                var posts = await BuildForumQuery(db, pageNo, searchString, userId, showoriginal, selectedMarketId).ToListAsync();
+
+                var marketIds = ForumMarketIds(posts);
+                var marketNames = new Dictionary<int, string>();
+                if (marketIds.Count > 0)
+                {
+                    var markets = await db.ResultMenus.Where(o => marketIds.Contains(o.MenuId)).ToListAsync();
+                    foreach (var market in markets)
+                    {
+                        if (!marketNames.ContainsKey(market.MenuId))
+                            marketNames[market.MenuId] = market.MenuName;
+                    }
+                }
+
+                return MapForumPosts(posts, marketNames);
+            }
+        }
+
+        private static List<int> ForumMarketIds(List<Forum> posts)
+        {
+            return posts.Where(o => o.GameId.HasValue && o.GameId.Value != 0)
+                        .Select(o => o.GameId.Value)
+                        .Distinct()
+                        .ToList();
+        }
+
+        private IQueryable<Forum> BuildForumQuery(KSMEntities db, int pageNo, string searchString, int userId, bool showoriginal, int selectedMarketId)
+        {
             //var countPerPage = 25;
 
             if (!string.IsNullOrEmpty(searchString))
@@ -752,11 +905,8 @@ namespace KSM.Presentation.Repository
             var pageNumber = (pageNo == 0) ? 1 : pageNo;
             var skipCount = (pageNo == 0) ? 0 : (pageNumber - 1) * countPerPage;
 
-            var list = new List<ForumModel>();
-
             IQueryable<Forum> forumPosts = null;
 
-            using (var db = new KSMEntities())
             {
                 if (!string.IsNullOrEmpty(searchString))
                 {
@@ -817,46 +967,36 @@ namespace KSM.Presentation.Repository
                     }
                 }
 
-                var posts = forumPosts.ToList();
+                return forumPosts;
+            }
+        }
 
-                // One query for the market names of this page instead of one query per post.
-                var marketIds = posts.Where(o => o.GameId.HasValue && o.GameId.Value != 0)
-                                     .Select(o => o.GameId.Value)
-                                     .Distinct()
-                                     .ToList();
-                var marketNames = new Dictionary<int, string>();
-                if (marketIds.Count > 0)
+        private static List<ForumModel> MapForumPosts(List<Forum> posts, Dictionary<int, string> marketNames)
+        {
+            var list = new List<ForumModel>();
+
+            foreach (var forum in posts)
+            {
+                var forumPostList = new List<ForumPostModel>();
+
+                var item = new ForumModel
                 {
-                    foreach (var market in db.ResultMenus.Where(o => marketIds.Contains(o.MenuId)))
-                    {
-                        if (!marketNames.ContainsKey(market.MenuId))
-                            marketNames[market.MenuId] = market.MenuName;
-                    }
-                }
+                    UserId = forum.UserId,
+                    UserName = forum.User.UserName,
+                    ForumId = forum.Id,
+                    Subject = forum.Subject,
+                    CreatedDate = forum.CreatedOnUtc,
+                    //UserImageUrl = GetUserImageUrl(forum.UserId),
+                    LatestComment = forum.LatestComment,
+                    GameMarketId = forum.GameId ?? 0,
+                    GameMarket = (forum.GameId.HasValue && marketNames.TryGetValue(forum.GameId.Value, out var marketName)) ? marketName : string.Empty
+                };
 
-                foreach (var forum in posts)
-                {
-                    var forumPostList = new List<ForumPostModel>();
-
-                    var item = new ForumModel
-                    {
-                        UserId = forum.UserId,
-                        UserName = forum.User.UserName,
-                        ForumId = forum.Id,
-                        Subject = forum.Subject,
-                        CreatedDate = forum.CreatedOnUtc,
-                        //UserImageUrl = GetUserImageUrl(forum.UserId),
-                        LatestComment = forum.LatestComment,
-                        GameMarketId = forum.GameId ?? 0,
-                        GameMarket = (forum.GameId.HasValue && marketNames.TryGetValue(forum.GameId.Value, out var marketName)) ? marketName : string.Empty
-                    };
-
-                    item.ForumPosts = forumPostList;
-                    list.Add(item);
-                }
+                item.ForumPosts = forumPostList;
+                list.Add(item);
             }
 
-            return list.ToList();
+            return list;
         }
 
         public string GetMarketNameByMarketId(int? marketId)
@@ -878,6 +1018,40 @@ namespace KSM.Presentation.Repository
 
         public List<ForumModel> GetAllBestForumPosts(int pageNo, string searchString, int userId, bool showoriginal = false)
         {
+            if (!string.IsNullOrEmpty(searchString) || !ForumDataCache.IsCacheablePage(pageNo))
+                return LoadBestForumPosts(pageNo, searchString, userId, showoriginal);
+
+            return ForumDataCache.GetOrAdd("best|" + pageNo + "|" + userId + "|" + showoriginal,
+                () => LoadBestForumPosts(pageNo, searchString, userId, showoriginal));
+        }
+
+        public async Task<List<ForumModel>> GetAllBestForumPostsAsync(int pageNo, string searchString, int userId, bool showoriginal = false)
+        {
+            if (!string.IsNullOrEmpty(searchString) || !ForumDataCache.IsCacheablePage(pageNo))
+                return await LoadBestForumPostsAsync(pageNo, searchString, userId, showoriginal);
+
+            return await ForumDataCache.GetOrAddAsync("best|" + pageNo + "|" + userId + "|" + showoriginal,
+                () => LoadBestForumPostsAsync(pageNo, searchString, userId, showoriginal));
+        }
+
+        private List<ForumModel> LoadBestForumPosts(int pageNo, string searchString, int userId, bool showoriginal)
+        {
+            using (var db = new KSMEntities())
+            {
+                return MapBestForumPosts(BuildBestForumQuery(db, pageNo, searchString, userId, showoriginal).ToList());
+            }
+        }
+
+        private async Task<List<ForumModel>> LoadBestForumPostsAsync(int pageNo, string searchString, int userId, bool showoriginal)
+        {
+            using (var db = new KSMEntities())
+            {
+                return MapBestForumPosts(await BuildBestForumQuery(db, pageNo, searchString, userId, showoriginal).ToListAsync());
+            }
+        }
+
+        private IQueryable<BestForum> BuildBestForumQuery(KSMEntities db, int pageNo, string searchString, int userId, bool showoriginal)
+        {
             //var countPerPage = 25;
 
             //if (!string.IsNullOrEmpty(searchString))
@@ -886,10 +1060,8 @@ namespace KSM.Presentation.Repository
             var pageNumber = (pageNo == 0) ? 1 : pageNo;
             var skipCount = (pageNo == 0) ? 0 : (pageNumber - 1) * countPerPage;
 
-            var list = new List<ForumModel>();
             IQueryable<BestForum> forumPosts = null;
 
-            using (var db = new KSMEntities())
             {
 
                 if (!string.IsNullOrEmpty(searchString))
@@ -943,28 +1115,35 @@ namespace KSM.Presentation.Repository
 
                 }
 
-                foreach (var forum in forumPosts)
+                return forumPosts;
+            }
+        }
+
+        private static List<ForumModel> MapBestForumPosts(List<BestForum> posts)
+        {
+            var list = new List<ForumModel>();
+
+            foreach (var forum in posts)
+            {
+                var forumPostList = new List<ForumPostModel>();
+
+                var item = new ForumModel
                 {
-                    var forumPostList = new List<ForumPostModel>();
+                    UserId = forum.UserId,
+                    UserName = forum.User.UserName,
+                    ForumId = forum.Id,
+                    Subject = forum.Subject?.Trim(),
+                    CreatedDate = forum.CreatedOnUtc ?? DateTime.MinValue,
+                    //UserImageUrl = GetUserImageUrl(forum.UserId),
+                    LatestComment = forum.LatestComment != null ? forum.LatestComment.Trim() : string.Empty
+                };
 
-                    var item = new ForumModel
-                    {
-                        UserId = forum.UserId,
-                        UserName = forum.User.UserName,
-                        ForumId = forum.Id,
-                        Subject = forum.Subject?.Trim(),
-                        CreatedDate = forum.CreatedOnUtc ?? DateTime.MinValue,
-                        //UserImageUrl = GetUserImageUrl(forum.UserId),
-                        LatestComment = forum.LatestComment != null ? forum.LatestComment.Trim() : string.Empty
-                    };
+                item.ForumPosts = forumPostList;
 
-                    item.ForumPosts = forumPostList;
-
-                    list.Add(item);
-                }
+                list.Add(item);
             }
 
-            return list.ToList();
+            return list;
         }
 
         public Forum GetForumPostByUserid(int forumId)
@@ -996,6 +1175,40 @@ namespace KSM.Presentation.Repository
 
         public List<ForumModel> GetAllChattingForumPosts(int pageNo, string searchString, int userId, bool showoriginal = false)
         {
+            if (!string.IsNullOrEmpty(searchString) || !ForumDataCache.IsCacheablePage(pageNo))
+                return LoadChattingForumPosts(pageNo, searchString, userId, showoriginal);
+
+            return ForumDataCache.GetOrAdd("chat|" + pageNo + "|" + userId + "|" + showoriginal,
+                () => LoadChattingForumPosts(pageNo, searchString, userId, showoriginal));
+        }
+
+        public async Task<List<ForumModel>> GetAllChattingForumPostsAsync(int pageNo, string searchString, int userId, bool showoriginal = false)
+        {
+            if (!string.IsNullOrEmpty(searchString) || !ForumDataCache.IsCacheablePage(pageNo))
+                return await LoadChattingForumPostsAsync(pageNo, searchString, userId, showoriginal);
+
+            return await ForumDataCache.GetOrAddAsync("chat|" + pageNo + "|" + userId + "|" + showoriginal,
+                () => LoadChattingForumPostsAsync(pageNo, searchString, userId, showoriginal));
+        }
+
+        private List<ForumModel> LoadChattingForumPosts(int pageNo, string searchString, int userId, bool showoriginal)
+        {
+            using (var db = new KSMEntities())
+            {
+                return MapChattingForumPosts(BuildChattingForumQuery(db, pageNo, searchString, userId, showoriginal).ToList());
+            }
+        }
+
+        private async Task<List<ForumModel>> LoadChattingForumPostsAsync(int pageNo, string searchString, int userId, bool showoriginal)
+        {
+            using (var db = new KSMEntities())
+            {
+                return MapChattingForumPosts(await BuildChattingForumQuery(db, pageNo, searchString, userId, showoriginal).ToListAsync());
+            }
+        }
+
+        private IQueryable<ForumTwo> BuildChattingForumQuery(KSMEntities db, int pageNo, string searchString, int userId, bool showoriginal)
+        {
             //var countPerPage = 25;
 
             if (!string.IsNullOrEmpty(searchString))
@@ -1004,10 +1217,8 @@ namespace KSM.Presentation.Repository
             var pageNumber = (pageNo == 0) ? 1 : pageNo;
             var skipCount = (pageNo == 0) ? 0 : (pageNumber - 1) * countPerPage;
 
-            var list = new List<ForumModel>();
             IQueryable<ForumTwo> forumPosts = null;
 
-            using (var db = new KSMEntities())
             {
 
                 if (!string.IsNullOrEmpty(searchString))
@@ -1060,29 +1271,36 @@ namespace KSM.Presentation.Repository
                 }
 
 
-                foreach (var forum in forumPosts.ToList())
+                return forumPosts;
+            }
+        }
+
+        private static List<ForumModel> MapChattingForumPosts(List<ForumTwo> posts)
+        {
+            var list = new List<ForumModel>();
+
+            foreach (var forum in posts)
+            {
+                var forumPostList = new List<ForumPostModel>();
+
+                var item = new ForumModel
                 {
-                    var forumPostList = new List<ForumPostModel>();
+                    UserId = forum.UserId,
+                    UserName = forum.User.UserName,
+                    ForumId = forum.Id,
+                    Subject = forum.Subject,
+                    CreatedDate = forum.CreatedOnUtc,
+                    LikeCount = forum.LastPostId ?? 0, //This is for only Forum Two ie chatting forum
+                    //UserImageUrl = GetUserImageUrl(forum.UserId),
+                    LatestComment = forum.LatestComment
+                };
 
-                    var item = new ForumModel
-                    {
-                        UserId = forum.UserId,
-                        UserName = forum.User.UserName,
-                        ForumId = forum.Id,
-                        Subject = forum.Subject,
-                        CreatedDate = forum.CreatedOnUtc,
-                        LikeCount = forum.LastPostId ?? 0, //This is for only Forum Two ie chatting forum
-                        //UserImageUrl = GetUserImageUrl(forum.UserId),
-                        LatestComment = forum.LatestComment
-                    };
+                item.ForumPosts = forumPostList;
 
-                    item.ForumPosts = forumPostList;
-
-                    list.Add(item);
-                }
+                list.Add(item);
             }
 
-            return list.ToList();
+            return list;
         }
         public Forum GetForumTwoPostByUserid(int forumId)
         {
@@ -1916,6 +2134,19 @@ namespace KSM.Presentation.Repository
                 if (userName.Trim().Length > 0)
                 {
                     var user = db.Users.Where(o => o.UserName.Contains(userName)).FirstOrDefault();
+                    return user != null ? user.UserId : 0;
+                }
+                return 0;
+            }
+        }
+
+        public async Task<int> GetUserIdByNameAsync(string userName)
+        {
+            using (var db = new KSMEntities())
+            {
+                if (userName.Trim().Length > 0)
+                {
+                    var user = await db.Users.Where(o => o.UserName.Contains(userName)).FirstOrDefaultAsync();
                     return user != null ? user.UserId : 0;
                 }
                 return 0;

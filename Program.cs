@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Threading;
 using KSM.Presentation.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
@@ -21,6 +22,11 @@ TimeZoneInfo.ClearCachedData();
 }
 
 var builder = WebApplication.CreateBuilder(args);
+
+// The data layer still has blocking database calls. Without a higher minimum the thread pool only adds a thread
+// every half second under a burst, so requests queue and even /health stalls. Start with enough threads instead.
+ThreadPool.GetMinThreads(out var minWorkerThreads, out var minCompletionThreads);
+ThreadPool.SetMinThreads(Math.Max(minWorkerThreads, 100), Math.Max(minCompletionThreads, 100));
 if (builder.Environment.IsDevelopment())
 {
     // GenerateAssemblyInfo is off, so the default user-secrets lookup (assembly attribute) finds nothing.
